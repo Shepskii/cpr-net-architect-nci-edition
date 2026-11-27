@@ -1,4 +1,5 @@
 import { ensureRunners, selectRunner, syncRunner } from "../scripts/services/runner-state.js";
+import { dress } from "../scripts/services/art-rules.js";
 // Browser harness exercises the real module applications, never represents a Foundry runtime certification.
 function wrap(nodes) {
   const a = Array.from(nodes);
@@ -287,12 +288,9 @@ const runtime = {
       throw Error("No live Foundry Documents in preview.");
     }
   },
-  scenes: {
-    find: () => null,
-    artFiles: async () => ({ tiles: [], backgrounds: [] }),
-    build: async () => {
-      throw Error("No live Foundry scenes in preview.");
-    }
+  art: {
+    files: async () => ({ tiles: [], backgrounds: [] }),
+    dress: async (a, files) => dress(a, files)
   },
   store: {
     list: () => clone(library),

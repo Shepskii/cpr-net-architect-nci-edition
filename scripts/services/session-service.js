@@ -26,6 +26,8 @@ export class SessionService {
     this.queue = Promise.resolve();
     this.pendingRolls = new Map();
     this.approvalTimeout = APPROVAL_TIMEOUT;
+    /** The GM's art (art-service.js), set by main.js. Without it, runs show no art. */
+    this.art = null;
   }
   get pendingRoll() { return this.pendingRolls.get(this.session?.runner.userId); }
   set pendingRoll(value) {
@@ -121,12 +123,14 @@ export class SessionService {
     assert(user && (override || actor.testUserPermission(user, "OWNER")), "Choose an owning player or use the GM override.");
     const architecture = this.store.get(architectureId),
       id = uid();
+    // The run's copy carries the GM's art (art-service.js): any node without a pick yet gets one now, stored on the architecture.
+    const copy = this.art ? (await this.art.dress(architecture)).architecture : clone(architecture);
     this.session = {
       id,
       revision: 0,
       status: "login",
       architectureId,
-      architecture: clone(architecture),
+      architecture: copy,
       runner: {
         actorUuid,
         userId: user.id,

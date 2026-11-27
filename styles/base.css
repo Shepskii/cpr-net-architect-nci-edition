@@ -25,3 +25,12 @@
 #token-hud.neta-foreign-ap .status-effects,
 #token-hud.neta-foreign-ap .col.right > .control-icon:not(.neta-ap-icon) { display: none; }
 #token-hud .neta-ap-icon.neta-disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* The GM's art on the map (art-rules.js). Nodes without art, and maps without a background, keep the plain look. */
+.neta-map-background{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.6;pointer-events:none;user-select:none}
+.neta-map-background ~ .neta-map-hint{background:#05070bcc;padding:2px 6px;color:#c3cddc}
+.neta-shell .neta-node.has-art{justify-content:flex-end;gap:0;padding:0;background:#05070b}
+.neta-node-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;user-select:none}
+.neta-node-band{position:relative;display:flex;flex-direction:column;gap:4px;padding:7px 12px 8px;background:linear-gradient(#05070bc4,#05070bf2);border-top:1px solid var(--node-color,var(--neta-accent));color:var(--neta-text)}
+.neta-shell .neta-node.has-art.current .neta-node-band{background:linear-gradient(#12352fd0,#0b211df5);border-top-color:#63fbb8}
+.neta-map-background ~ .neta-world .neta-node.unknown{background-color:#0b0f16eb}

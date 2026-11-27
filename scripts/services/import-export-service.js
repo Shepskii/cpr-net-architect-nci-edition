@@ -5,7 +5,7 @@ import { normalizeIceConfig } from "./net-combat-service.js";
 // and unknown object properties never enter the world state.
 const str = (v, max = 4000) => typeof v === "string" ? v.slice(0, max) : "";
 const num = (v, min, max, fallback = 0) => Number.isFinite(Number(v)) ? Math.max(min, Math.min(max, Number(v))) : fallback;
-// An art path from the GM's folders (net-scene.js). Never a script or inline-data URL.
+// An art path from the GM's folders (art-rules.js). Never a script or inline-data URL.
 const artPath = v => typeof v === "string" && v.length <= 500 && !/^\s*(?:javascript|data|vbscript):/i.test(v) ? v : "";
 const validId = v => typeof v === "string" && /^[A-Za-z0-9_-]{1,80}$/.test(v) && !["__proto__", "constructor", "prototype"].includes(v);
 export function makeNode(type = "custom", x = 80, y = 80) {
@@ -23,7 +23,7 @@ export function makeNode(type = "custom", x = 80, y = 80) {
     depth: null,
     icon: "◈",
     color: "",
-    // NET scene art: the GM's choice in the editor, and the random pick the build made.
+    // The GM's art for this node (art-rules.js): the choice in the editor, and the random pick made when first drawn.
     artChoice: "",
     artPick: "",
     notes: "",
@@ -57,7 +57,7 @@ export function makeArchitecture(name = "Night City Datafort", theme = "red") {
     nodes: [entry],
     edges: [],
     participants: [],
-    sceneBackground: "",
+    background: "",
     metadata: {},
     createdAt: new Date().toISOString(),
     modifiedAt: new Date().toISOString()
@@ -167,7 +167,8 @@ export function validateArchitecture(input) {
     nodes,
     edges,
     participants,
-    sceneBackground: artPath(data.sceneBackground),
+    // The background chosen in the editor. NET scene builds stored it as sceneBackground.
+    background: artPath(data.background || data.sceneBackground),
     metadata: {
       sourceUuid: str(data.metadata?.sourceUuid, 300),
       sourceFloors: Array.isArray(data.metadata?.sourceFloors) ? data.metadata.sourceFloors.slice(0, 200).map(f => ({

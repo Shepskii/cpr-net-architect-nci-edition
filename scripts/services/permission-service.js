@@ -28,6 +28,8 @@ export function getVisibleSessionStateForUser(session, user) {
     depth: n.depth,
     icon: n.icon,
     color: n.color,
+    // The GM's art for this node, only once it's found (an undiscovered node keeps the UNKNOWN look).
+    ...(n.art ? { art: n.art } : {}),
     notes: n.notes,
     challenge: {
       enabled: n.challenge.enabled,
@@ -83,6 +85,7 @@ export function getVisibleSessionStateForUser(session, user) {
     architecture: {
       name: a.name,
       theme: a.theme,
+      ...(a.backgroundArt ? { backgroundArt: a.backgroundArt } : {}),
       nodes,
       edges: a.edges.filter(e => visible.has(e.from) && visible.has(e.to) &&
         (!(a.nodes.find(n => n.id === e.from)?.alwaysVisible || a.nodes.find(n => n.id === e.to)?.alwaysVisible) || e.from === session.currentNodeId || e.to === session.currentNodeId) &&

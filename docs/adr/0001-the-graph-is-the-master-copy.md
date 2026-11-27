@@ -1,5 +1,7 @@
 # The graph is the master copy; the NET scene is built from it
 
+**Status:** superseded by [0002](0002-net-runs-stay-in-the-window.md). NET scenes were removed; this record is kept for history.
+
 An architecture's node graph, edited in the architecture editor, is the only master copy of its NET. A NET scene is built from the graph when the GM asks (Build, then Rebuild), through a pure scene plan, and nothing on the scene is ever read back into the graph. A hand-moved tile or drawing can't disagree with the architecture: the next Rebuild puts it back.
 
 ## Consequences
