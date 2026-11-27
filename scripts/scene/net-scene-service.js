@@ -1,4 +1,4 @@
-import { ID, requireGM, assert, setting, log, optionalDocument } from "../constants.js";
+import { ID, FLAGS, requireGM, assert, setting, log, optionalDocument, gridSize } from "../constants.js";
 import { planScene, runView } from "./net-scene.js";
 
 // The thin Foundry layer for NET scenes: it applies a scene plan (net-scene.js) to a real scene.
@@ -12,7 +12,7 @@ const TEXT_COLOR = "#edf0f5";
 
 const madeHere = doc => {
   const flags = doc.flags?.[ID];
-  return !!(flags?.nodeId || flags?.edgeId);
+  return !!(flags?.[FLAGS.nodeId] || flags?.[FLAGS.edgeId]);
 };
 
 function nodeDrawing(node) {
@@ -31,7 +31,7 @@ function nodeDrawing(node) {
     textColor: TEXT_COLOR,
     fontSize: 28,
     locked: true,
-    flags: { [ID]: { nodeId: node.nodeId } }
+    flags: { [ID]: { [FLAGS.nodeId]: node.nodeId } }
   };
 }
 
@@ -44,7 +44,7 @@ function nodeTile(node) {
     sort: 1,
     texture: { src: node.image },
     locked: true,
-    flags: { [ID]: { nodeId: node.nodeId } }
+    flags: { [ID]: { [FLAGS.nodeId]: node.nodeId } }
   };
 }
 
@@ -86,16 +86,19 @@ function lineDrawing(line) {
     strokeWidth: 8,
     strokeAlpha: 1,
     locked: true,
-    flags: { [ID]: { edgeId: line.edgeId } }
+    flags: { [ID]: { [FLAGS.edgeId]: line.edgeId } }
   };
 }
 
-/** The scene fields a plan sets. Everything else on the scene is the GM's: grid, lighting, ownership. */
+/**
+ * The scene fields a plan sets. Everything else on the scene is the GM's: grid, lighting, ownership, and the
+ * background image too unless the plan names one or None (see planScene's `background`).
+ */
 const planned = plan => ({
   width: plan.width,
   height: plan.height,
   backgroundColor: plan.background.color,
-  "background.src": plan.background.image
+  ...(plan.background.image === undefined ? {} : { "background.src": plan.background.image })
 });
 
 export class NetSceneService {
@@ -109,7 +112,7 @@ export class NetSceneService {
   }
   /** The NET scene linked to an architecture, if one was built. */
   find(architectureId) {
-    return game.scenes.find(s => s.getFlag(ID, "architectureId") === architectureId) ?? null;
+    return game.scenes.find(s => s.getFlag(ID, FLAGS.architectureId) === architectureId) ?? null;
   }
   async folder() {
     return game.folders.find(f => f.type === "Scene" && f.name === SCENE_FOLDER && !f.folder) ?? (await Folder.create({
@@ -122,10 +125,11 @@ export class NetSceneService {
    * Build the architecture's NET scene, or rebuild it if it already exists, dressed with the GM's art.
    * The caller stores the returned `picks` on the architecture's nodes (as `artPick`), so rebuilds keep them.
    * @param {object} architecture
-   * @param {{background?: string|null}} [options] The chosen background, from the backgrounds folder, or null for None.
+   * @param {{background?: string|null}} [options] The background chosen from the backgrounds folder, or null for None.
+   *   Left out, the scene keeps the background it has.
    * @returns {Promise<{scene: Scene, rebuilt: boolean, picks: Record<string, string>}>}
    */
-  async build(architecture, { background = null } = {}) {
+  async build(architecture, { background } = {}) {
     requireGM();
     const plan = planScene(architecture, { ...(await this.artFiles()), background });
     let scene = this.find(architecture.id);
@@ -143,7 +147,7 @@ export class NetSceneService {
         navigation: false,
         tokenVision: false,
         ...planned(plan),
-        flags: { [ID]: { architectureId: architecture.id } }
+        flags: { [ID]: { [FLAGS.architectureId]: architecture.id } }
       }));
       assert(scene, "Foundry did not create the NET scene.");
     }
@@ -165,17 +169,16 @@ export class NetSceneService {
 function sceneNodes(scene) {
   const nodes = [];
   for (const tile of scene.tiles ?? []) {
-    const nodeId = tile.flags?.[ID]?.nodeId;
+    const nodeId = tile.flags?.[ID]?.[FLAGS.nodeId];
     if (nodeId) nodes.push({ nodeId, x: tile.x, y: tile.y, width: tile.width, height: tile.height });
   }
   for (const drawing of scene.drawings ?? []) {
-    const nodeId = drawing.flags?.[ID]?.nodeId;
+    const nodeId = drawing.flags?.[ID]?.[FLAGS.nodeId];
     if (nodeId) nodes.push({ nodeId, x: drawing.x, y: drawing.y, width: drawing.shape.width, height: drawing.shape.height });
   }
   return nodes;
 }
-const gridSize = scene => scene.grid?.size ?? scene.dimensions?.size ?? 100;
-const runnerTokens = scene => [...(scene.tokens ?? [])].filter(t => t.flags?.[ID]?.runnerId);
+const runnerTokens = scene => [...(scene.tokens ?? [])].filter(t => t.flags?.[ID]?.[FLAGS.runnerId]);
 /** Update options for the token moves the scene makes itself, so they aren't taken for a drag. */
 const FOLLOW = { [ID]: { follow: true } };
 
@@ -184,13 +187,15 @@ export class NetSceneRun {
     this.runtime = runtime;
     this.queue = Promise.resolve();
     this.latest = undefined;
+    /** Authority only: the id of the scene the run is on, or null. */
+    this.sceneId = null;
     /** This client's trip to the scene: where its user came from, and whether they're there now. */
     this.trip = null;
   }
   /** The scene the run in this view is on, or null if its architecture has no NET scene. */
   scene(view) {
     if (!view) return null;
-    return game.scenes?.find(s => s.getFlag(ID, "sessionId") === view.id)
+    return game.scenes?.find(s => s.getFlag(ID, FLAGS.sessionId) === view.id)
       ?? (view.architectureId ? this.runtime.scenes.find(view.architectureId) : null);
   }
   /** Each session view this client receives, or null when the run ends or stops being shared with it. */
@@ -210,17 +215,13 @@ export class NetSceneRun {
     if (this.sceneId && this.sceneId !== scene?.id) await this.clear();
     if (!scene) return;
     this.sceneId = scene.id;
-    if (scene.getFlag(ID, "sessionId") !== view.id) await scene.setFlag(ID, "sessionId", view.id);
-    const run = runView(view, sceneNodes(scene));
-    const hidden = new Set(run.hidden);
-    const shownEdges = new Set(view.architecture.edges.map(e => e.id).filter(id => !run.hiddenEdges.includes(id)));
-    // A line for an edge the run's copy of the graph doesn't have stays hidden too.
-    await this.setHidden(scene, doc => doc.flags[ID].nodeId ? hidden.has(doc.flags[ID].nodeId) : !shownEdges.has(doc.flags[ID].edgeId));
+    if (scene.getFlag(ID, FLAGS.sessionId) !== view.id) await scene.setFlag(ID, FLAGS.sessionId, view.id);
+    const run = await this.hide(scene, view);
     const existing = runnerTokens(scene), size = gridSize(scene);
-    const stale = existing.filter(t => !run.tokens.some(r => r.runnerId === t.flags[ID].runnerId)).map(t => t.id);
+    const stale = existing.filter(t => !run.tokens.some(r => r.runnerId === t.flags[ID][FLAGS.runnerId])).map(t => t.id);
     if (stale.length) await scene.deleteEmbeddedDocuments("Token", stale);
     for (const place of run.tokens) {
-      const token = existing.find(t => t.flags[ID].runnerId === place.runnerId);
+      const token = existing.find(t => t.flags[ID][FLAGS.runnerId] === place.runnerId);
       if (token) {
         const x = Math.round(place.x - token.width * size / 2), y = Math.round(place.y - token.height * size / 2);
         if (token.x !== x || token.y !== y) await token.update({ x, y }, FOLLOW);
@@ -231,20 +232,39 @@ export class NetSceneRun {
       const data = (await actor.getTokenDocument()).toObject();
       delete data._id;
       Object.assign(data, { x: Math.round(place.x - data.width * size / 2), y: Math.round(place.y - data.height * size / 2), hidden: false });
-      foundry.utils.setProperty(data, `flags.${ID}.runnerId`, place.runnerId);
+      foundry.utils.setProperty(data, `flags.${ID}.${FLAGS.runnerId}`, place.runnerId);
       await scene.createEmbeddedDocuments("Token", [data]);
     }
   }
+  /** Hide the nodes and lines the run in this GM's view hasn't found, and return its run view. */
+  async hide(scene, view) {
+    const run = runView(view, sceneNodes(scene));
+    const hidden = new Set(run.hidden);
+    const shownEdges = new Set(view.architecture.edges.map(e => e.id).filter(id => !run.hiddenEdges.includes(id)));
+    // A line for an edge the run's copy of the graph doesn't have stays hidden too.
+    await this.setHidden(scene, doc => doc.flags[ID][FLAGS.nodeId] ? hidden.has(doc.flags[ID][FLAGS.nodeId]) : !shownEdges.has(doc.flags[ID][FLAGS.edgeId]));
+    return run;
+  }
+  /**
+   * Any GM, straight after a build: a rebuild recreates the tiles and drawings shown, so when this scene is
+   * the live run's, its hiding goes straight back on.
+   */
+  rebuilt(scene) {
+    const view = this.runtime.view;
+    if (!game.user.isGM || view?.role !== "gm" || this.scene(view)?.id !== scene.id) return this.queue;
+    this.queue = this.queue.then(() => this.hide(scene, view)).catch(log.error);
+    return this.queue;
+  }
   /** Authority only: the run is over, so its scene goes back to how the build left it. */
   async clear() {
-    const scenes = game.scenes?.filter(s => s.id === this.sceneId || s.getFlag(ID, "sessionId")) ?? [];
+    const scenes = game.scenes?.filter(s => s.id === this.sceneId || s.getFlag(ID, FLAGS.sessionId)) ?? [];
     this.sceneId = null;
     for (const scene of scenes) await this.reset(scene);
   }
   /** Authority only, at ready: a scene still flagged with a run that's no longer live is tidied. */
   tidy(sessionId) {
     this.queue = this.queue.then(async () => {
-      for (const scene of game.scenes?.filter(s => s.getFlag(ID, "sessionId") && s.getFlag(ID, "sessionId") !== sessionId) ?? []) await this.reset(scene);
+      for (const scene of game.scenes?.filter(s => s.getFlag(ID, FLAGS.sessionId) && s.getFlag(ID, FLAGS.sessionId) !== sessionId) ?? []) await this.reset(scene);
     }).catch(log.error);
     return this.queue;
   }
@@ -253,7 +273,7 @@ export class NetSceneRun {
     const tokens = runnerTokens(scene).map(t => t.id);
     if (tokens.length) await scene.deleteEmbeddedDocuments("Token", tokens);
     await this.setHidden(scene, () => false);
-    if (scene.getFlag(ID, "sessionId")) await scene.unsetFlag(ID, "sessionId");
+    if (scene.getFlag(ID, FLAGS.sessionId)) await scene.unsetFlag(ID, FLAGS.sessionId);
   }
   async setHidden(scene, hide) {
     for (const [type, docs] of [["Tile", scene.tiles], ["Drawing", scene.drawings]]) {
@@ -287,9 +307,9 @@ export class NetSceneRun {
   }
   /** preUpdateToken, on every client: moving a runner's token during its run is a drag, sent as a move request instead. */
   preUpdate(token, changes, options) {
-    const runnerId = token.flags?.[ID]?.runnerId, view = this.runtime.view;
+    const runnerId = token.flags?.[ID]?.[FLAGS.runnerId], view = this.runtime.view;
     if (!runnerId || options?.[ID]?.follow || !("x" in changes || "y" in changes)) return;
-    if (!view || token.parent?.getFlag(ID, "sessionId") !== view.id) return;
+    if (!view || token.parent?.getFlag(ID, FLAGS.sessionId) !== view.id) return;
     this.dropped(token, changes, runnerId).catch(log.error);
     // The token stays put and moves when the run does, so a refused drag snaps back.
     return false;
@@ -309,7 +329,7 @@ export class NetSceneRun {
   /** A left click on the run's scene: a shown tile selects its node in the Live NETRUN window. */
   clicked(event) {
     const view = this.runtime.view, scene = canvas.scene;
-    if (event.button !== 0 || !view || !scene || scene.getFlag(ID, "sessionId") !== view.id) return;
+    if (event.button !== 0 || !view || !scene || scene.getFlag(ID, FLAGS.sessionId) !== view.id) return;
     const nodeId = runView(view, sceneNodes(scene)).nodeAt(event.getLocalPosition(canvas.stage));
     if (nodeId) this.select(nodeId);
   }

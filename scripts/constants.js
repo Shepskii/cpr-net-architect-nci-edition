@@ -2,6 +2,17 @@ export const ID = "cpr-net-architect-nci-edition";
 /** The original module this one is forked from: read only, for taking over its data and importing its JSON. */
 export const UPSTREAM_ID = "cpr-net-architect";
 export const PACK = `world.${ID}`;
+/**
+ * The flag keys this module sets on world documents, under its ID: a scene or item's architecture, a token's
+ * access point link, the run on a NET scene, and the node, line and runner its tiles, drawings and tokens stand for.
+ */
+export const FLAGS = Object.freeze({
+  architectureId: "architectureId",
+  sessionId: "sessionId",
+  nodeId: "nodeId",
+  edgeId: "edgeId",
+  runnerId: "runnerId"
+});
 export const VERSION = 1;
 export const TYPES = ["access", "password", "file", "control", "blackice", "demon", "data", "objective", "custom"];
 export const ABILITIES = ["scanner", "backdoor", "cloak", "control", "eyedee", "pathfinder", "slide", "virus", "zap", "speed", "defense"];
@@ -30,6 +41,8 @@ export const uid = () => {
   const hex = Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
   return `${hex.slice(0,8)}-${hex.slice(8,12)}-${hex.slice(12,16)}-${hex.slice(16,20)}-${hex.slice(20)}`;
 };
+/** A scene's grid size in pixels per square, or Foundry's default 100. */
+export const gridSize = scene => scene?.grid?.size ?? scene?.dimensions?.size ?? 100;
 export const setting = key => game.settings.get(ID, key);
 export const moduleActive = id => !!game.modules?.get(id)?.active;
 export const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, c => ({
@@ -42,6 +55,9 @@ export const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, c => 
 export const log = {
   debug(...args) {
     if (setting("debug")) console.debug("NET Architect (NCI Edition) |", ...args);
+  },
+  warn(...args) {
+    console.warn("NET Architect (NCI Edition) |", ...args);
   },
   error(error) {
     console.error("NET Architect (NCI Edition) |", error);

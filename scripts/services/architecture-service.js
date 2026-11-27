@@ -1,4 +1,4 @@
-import { ID, UPSTREAM_ID, PACK, clone, requireGM, assert, sameData } from "../constants.js";
+import { ID, FLAGS, UPSTREAM_ID, PACK, clone, requireGM, assert, sameData, log } from "../constants.js";
 import { validateArchitecture } from "./import-export-service.js";
 export class ArchitectureService {
   async initialize() {
@@ -43,11 +43,14 @@ export class ArchitectureService {
     assert(a, "Architecture was deleted or does not exist.");
     return a;
   }
-  /** The architecture a CPR NET Architecture item links to: the fork's flag, else NET Architect's, else null. */
+  /**
+   * The architecture a CPR NET Architecture item links to: the fork's flag, else NET Architect's, else null
+   * for an item linked to nothing. A link to an architecture that's gone throws, as NET Architect does.
+   */
   linkedArchitecture(item) {
     // NET Architect's flag is read raw, because getFlag throws while that module is disabled.
-    const id = item.getFlag(ID, "architectureId") ?? item.flags?.[UPSTREAM_ID]?.architectureId;
-    return (id && this.list().find(a => a.id === id)) ?? null;
+    const id = item.getFlag(ID, FLAGS.architectureId) ?? item.flags?.[UPSTREAM_ID]?.[FLAGS.architectureId];
+    return id ? this.get(id) : null;
   }
   save(data) {
     const snapshot = clone(data);
@@ -113,7 +116,7 @@ export class ArchitectureService {
         copied++;
       } catch (error) {
         failed++;
-        console.warn(`NET Architect (NCI Edition) | Could not copy architecture ${a.id} from NET Architect:`, error);
+        log.warn(`Could not copy architecture ${a.id} from NET Architect:`, error);
       }
     }
     return { copied, failed };

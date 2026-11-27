@@ -1,17 +1,17 @@
 // The NET scene, as pure data. The architecture's graph is the master copy (docs/adr/0001);
 // this module turns it into a scene plan, and a thin Foundry layer (net-scene-service.js)
-// applies the plan. No Foundry globals here.
+// applies the plan. No Foundry globals here, except CONST's image extensions when it exists.
 //
-// Art (ticket 08): planScene's second argument holds the art folders' file lists, the chosen
-// background and a random source. A node whose type has art (an image whose file name starts
-// with the type) gets an `image`, making it a tile instead of a drawing. Picks live on the graph:
+// Art: planScene's second argument holds the art folders' file lists, the chosen background
+// and a random source. A node whose type has art (an image whose file name starts with the
+// type) gets an `image`, making it a tile instead of a drawing. Picks live on the graph:
 // a node's `artChoice` (set in the editor) wins over its `artPick` (made at random by an earlier
 // build); the plan's `picks` lists the new random picks for the caller to store on the nodes.
+// backgroundWindow and chosenBackground turn the build window's background choice into planScene's.
 //
-// Where later work plugs in:
-// - The run view: a second export takes the session view and the plan's node entries
-//   (matched by `nodeId`, which the Foundry layer also stores on each tile or drawing) and
-//   says what's hidden, where the runner token goes and whether a drop is allowed.
+// The run view: runView takes a session view and the plan's node entries (matched by `nodeId`,
+// which the Foundry layer also stores on each tile or drawing) and says what's hidden, where
+// each runner's token stands, whether this user belongs on the scene and whether a drop is allowed.
 
 /**
  * @typedef {object} PlannedNode One node of the architecture, as a tile (with `image`) or a drawing.
@@ -34,13 +34,14 @@
  * @property {number} height
  * @property {PlannedNode[]} nodes In the architecture's node order.
  * @property {PlannedLine[]} lines In the architecture's edge order.
- * @property {{image: string|null, color: string}} background
+ * @property {{image: string|null|undefined, color: string}} background The image is undefined to leave the scene's own alone.
  * @property {Record<string, string>} picks New random picks, by node id, to store as each node's `artPick`.
  *
  * @typedef {object} SceneArt What planScene needs to dress the scene. Paths as Foundry's file browser lists them.
  * @property {string[]} [tiles] The tile art folder's files.
  * @property {string[]} [backgrounds] The scene backgrounds folder's files.
- * @property {string|null} [background] The chosen background, or null for None.
+ * @property {string|null} [background] The background chosen from the folder, or null for None. Left out, or
+ *   naming a file no longer in the folder, the scene keeps whatever background it has, such as one the GM set by hand.
  * @property {() => number} [random] A random source in [0, 1), for picking among several images.
  */
 
@@ -60,8 +61,8 @@ const BACKGROUND = "#05070b";
 const graphCentre = n => ({ x: Math.round((Number(n.x) + GRAPH_NODE.width / 2) * SCALE), y: Math.round((Number(n.y) + GRAPH_NODE.height / 2) * SCALE) });
 const roundUp = value => Math.ceil(value / GRID) * GRID;
 
-// A file's name, from a path as Foundry's file browser lists it (URL-encoded).
-const fileName = path => {
+/** A file's name, for lists and matching: the last part of a path as Foundry's file browser lists it, decoded. */
+export const fileName = path => {
   const name = String(path).split("/").pop();
   try {
     return decodeURIComponent(name);
@@ -69,7 +70,11 @@ const fileName = path => {
     return name;
   }
 };
-const IMAGE = /\.(?:apng|avif|bmp|gif|jpe?g|png|svg|tiff?|webp)$/i;
+// Foundry's own image extensions; node tests have no CONST, so they get the same list as v12 has it.
+const IMAGE_EXTENSIONS = Object.keys(globalThis.CONST?.IMAGE_FILE_EXTENSIONS ?? {
+  apng: 1, avif: 1, bmp: 1, gif: 1, jpeg: 1, jpg: 1, png: 1, svg: 1, tif: 1, tiff: 1, webp: 1
+});
+const IMAGE = new RegExp(`\\.(?:${IMAGE_EXTENSIONS.join("|")})$`, "i");
 // The art for a node type: images whose file name starts with the type.
 const matching = (files, type) => files.filter(f => IMAGE.test(fileName(f)) && fileName(f).toLowerCase().startsWith(String(type).toLowerCase()));
 
@@ -90,7 +95,7 @@ function nodeArt(node, tiles, random) {
  * @param {SceneArt} [art] Without art, every node is a labelled drawing on a plain dark background.
  * @returns {ScenePlan}
  */
-export function planScene(architecture, { tiles = [], backgrounds = [], background = null, random = Math.random } = {}) {
+export function planScene(architecture, { tiles = [], backgrounds = [], background, random = Math.random } = {}) {
   const centres = new Map(architecture.nodes.map(n => [n.id, graphCentre(n)]));
   const xs = [...centres.values()].map(c => c.x),
     ys = [...centres.values()].map(c => c.y);
@@ -130,10 +135,30 @@ export function planScene(architecture, { tiles = [], backgrounds = [], backgrou
       };
       return { edgeId: edge.id, from: end(edge.from, from, to), to: end(edge.to, to, from) };
     }).filter(Boolean),
-    background: { image: backgrounds.includes(background) ? background : null, color: BACKGROUND },
+    background: { image: background === null ? null : backgrounds.includes(background) ? background : undefined, color: BACKGROUND },
     picks: Object.fromEntries([...art].filter(([, a]) => a.pick).map(([id, a]) => [id, a.pick]))
   };
 }
+
+/** The build window's choice to leave the scene's background as it is. No art path looks like it. */
+export const KEEP_BACKGROUND = "*keep*";
+
+/**
+ * The build window's background list, and which entry starts selected. A rebuild can also keep the scene's
+ * background, which it does by default unless the stored choice is still in the folder, so a background the
+ * GM set by hand survives a rebuild unless they choose another, or None, on purpose.
+ * @param {{backgrounds: string[], stored: string, rebuild: boolean}} input
+ * @returns {{choices: [string, string][], selected: string}}
+ */
+export function backgroundWindow({ backgrounds, stored, rebuild }) {
+  const choices = [["", "None (plain dark)"], ...backgrounds.map(path => [path, fileName(path)])];
+  if (rebuild) choices.unshift([KEEP_BACKGROUND, "Keep the scene's current background"]);
+  const selected = backgrounds.includes(stored) ? stored : rebuild ? KEEP_BACKGROUND : "";
+  return { choices, selected };
+}
+
+/** What the build window's choice asks planScene for: undefined to keep, null for None, else the path. */
+export const chosenBackground = value => value === KEEP_BACKGROUND ? undefined : value || null;
 
 /**
  * The run view: what a NET scene shows during a run.
@@ -142,18 +167,20 @@ export function planScene(architecture, { tiles = [], backgrounds = [], backgrou
  */
 export function runView(view, nodes) {
   const a = view.architecture;
-  const records = view.runners ? Object.values(view.runners) : [view];
-  const active = records.filter(r => r.status === "active");
+  // The view in one shape. `records`: the runners this view holds in full, by user id (every runner in the GM's
+  // view, the player's own record in theirs). `standing`: each runner whose place this view may show (a player's
+  // view lists the other runners only as playerRunners, placed where that player can see them).
+  const gm = !!view.runners;
+  const records = view.runners ?? { [view.runner?.userId]: view };
+  const standing = !gm && view.playerRunners
+    ? view.playerRunners.map(r => ({ runnerId: r.userId, status: r.status, nodeId: r.nodeId }))
+    : Object.values(records).map(r => ({ runnerId: r.runner.userId, status: r.status, nodeId: r.currentNodeId }));
   // Found by any runner, plus always-visible nodes while someone is jacked in (as the window shows them).
-  const found = new Set(records.flatMap(r => r.discoveredNodeIds ?? []));
-  if (active.length) for (const n of a.nodes) if (n.alwaysVisible || n.remote) found.add(n.id);
+  const found = new Set(Object.values(records).flatMap(r => r.discoveredNodeIds ?? []));
+  if (Object.values(records).some(r => r.status === "active")) for (const n of a.nodes) if (n.alwaysVisible || n.remote) found.add(n.id);
   const shown = id => found.has(id);
   const entries = new Map(nodes.map(n => [n.nodeId, n]));
-  // A player's view lists the other runners only as playerRunners, placed where that player can see them.
-  const standing = view.runners ? active.map(r => ({ runnerId: r.runner.userId, nodeId: r.currentNodeId }))
-    : view.playerRunners ? view.playerRunners.filter(r => r.status === "active" && r.nodeId).map(r => ({ runnerId: r.userId, nodeId: r.nodeId }))
-    : active.map(r => ({ runnerId: r.runner.userId, nodeId: r.currentNodeId }));
-  const tokens = standing.filter(t => entries.has(t.nodeId)).map((t, _, all) => {
+  const tokens = standing.filter(t => t.status === "active" && entries.has(t.nodeId)).map(({ runnerId, nodeId }) => ({ runnerId, nodeId })).map((t, _, all) => {
     const tile = entries.get(t.nodeId);
     const here = all.filter(o => o.nodeId === t.nodeId), i = here.indexOf(t);
     // One runner stands in the middle; several stand round it, so every token stays on the tile.
@@ -162,8 +189,7 @@ export function runView(view, nodes) {
   });
   const nodeAt = point => nodes.filter(n => shown(n.nodeId) && point.x >= n.x && point.x <= n.x + n.width && point.y >= n.y && point.y <= n.y + n.height).at(-1)?.nodeId ?? null;
   // Whose token this view may move: the GM any jacked-in runner, a player only their own.
-  const mover = runnerId => view.runners ? (view.role === "gm" && view.runners[runnerId]?.status === "active" ? view.runners[runnerId] : null)
-    : view.role === "runner" && view.runner.userId === runnerId && view.status === "active" ? view : null;
+  const mover = runnerId => view.role === (gm ? "gm" : "runner") && records[runnerId]?.status === "active" ? records[runnerId] : null;
   // MOVE HERE's rule. A player's view leaves out autoResolve and requireApproval, so there the authority decides.
   const open = node => {
     const c = node.challenge ?? {};
@@ -178,7 +204,7 @@ export function runView(view, nodes) {
     tokens,
     /** Whether this view's user belongs on the scene: a jacked-in runner, or an observer while anyone is jacked in. */
     onScene: view.role === "runner" ? view.status === "active"
-      : view.role === "observer" && (view.playerRunners ?? [view]).some(r => r.status === "active"),
+      : view.role === "observer" && standing.some(r => r.status === "active"),
     /** The shown node under a scene point, or null. */
     nodeAt,
     /**

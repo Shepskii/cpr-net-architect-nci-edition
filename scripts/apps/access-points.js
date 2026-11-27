@@ -1,5 +1,5 @@
-import { ID, assert, escapeHTML, log, moduleActive, setting } from "../constants.js";
-import { jackInRefusal, linkedArchitectureId, footprint, gridOf, canSeeAccessPoint, revealedAccessPointAt, SCENE_TOOLS } from "../services/access-point-rules.js";
+import { ID, FLAGS, assert, escapeHTML, log, moduleActive, setting } from "../constants.js";
+import { jackInCheck, linkedArchitectureId, canSeeAccessPoint, revealedAccessPointAt, SCENE_TOOLS } from "../services/access-point-rules.js";
 
 /** Access points: a token linked to an architecture, where a player jacks in with their selected Netrunner. */
 
@@ -17,13 +17,7 @@ export function jackInBlocked(runtime, token) {
   if (!linkedArchitectureId(doc)) return "This token is not an access point.";
   if (!canSeeAccessPoint(doc, game.user, moduleActive(SCENE_TOOLS))) return "You cannot see that access point.";
   const runner = selectedNetrunner(runtime.adapter, doc);
-  return jackInRefusal({
-    runner: runner ? footprint(documentOf(runner)) : null,
-    accessPoint: footprint(doc),
-    grid: gridOf(doc),
-    reach: Number(setting("accessPointReach")) || 0,
-    runActive: !!runtime.view
-  });
+  return jackInCheck({ runner: documentOf(runner), accessPoint: doc, reach: setting("accessPointReach"), runActive: !!runtime.view });
 }
 
 /** Jack in at an access point token (a placeable, a token document or its uuid): the checks, the GM's approval if on, then the start. */
@@ -180,27 +174,31 @@ function decorateHUD(runtime, hud, html) {
 }
 
 /** The GM links the token to an architecture, changes it, or removes the link. */
-async function linkArchitecture(runtime, token) {
+export async function linkArchitecture(runtime, token) {
   const architectures = runtime.store.list().sort((a, b) => a.name.localeCompare(b.name));
   const current = linkedArchitectureId(token.document);
   if (!architectures.length && !current) return ui.notifications.warn("Create an architecture in NET Architect first.");
   const known = architectures.some(a => a.id === current);
   const options = (current && !known ? `<option value="${escapeHTML(current)}" selected>(deleted architecture)</option>` : "")
     + architectures.map(a => `<option value="${escapeHTML(a.id)}"${a.id === current ? " selected" : ""}>${escapeHTML(a.name)}</option>`).join("");
-  const choice = await foundry.applications.api.DialogV2.wait({
+  const result = await foundry.applications.api.DialogV2.wait({
     window: { title: `Access point: ${token.name}` },
     content: `<div class="form-group"><label>Architecture</label><div class="form-fields"><select name="architectureId">${options}</select></div></div>`
       + `<p class="hint">A player with their Netrunner selected right-clicks this token and chooses Jack in.</p>`,
     rejectClose: false,
+    // DialogV2 resolves a button's callback result, or its action when that's null: so only Link and Remove
+    // return a choice, as an object. Cancel resolves "cancel" and closing the window null, and both change nothing.
     buttons: [
-      { action: "link", label: current ? "Change" : "Link", icon: "fas fa-plug", default: true, callback: (event, button) => button.form.elements.architectureId.value },
-      ...(current ? [{ action: "remove", label: "Remove", icon: "fas fa-unlink", callback: () => "" }] : []),
-      { action: "cancel", label: "Cancel", icon: "fas fa-times", callback: () => null }
+      { action: "link", label: current ? "Change" : "Link", icon: "fas fa-plug", default: true, callback: (event, button) => ({ architectureId: button.form.elements.architectureId.value }) },
+      ...(current ? [{ action: "remove", label: "Remove", icon: "fas fa-unlink", callback: () => ({ architectureId: "" }) }] : []),
+      { action: "cancel", label: "Cancel", icon: "fas fa-times" }
     ]
   });
-  if (choice === null || choice === undefined || choice === current) return;
-  if (choice) await token.document.setFlag(ID, "architectureId", choice);
-  else await token.document.unsetFlag(ID, "architectureId");
+  if (typeof result?.architectureId !== "string") return;
+  const choice = result.architectureId;
+  if (choice === current) return;
+  if (choice) await token.document.setFlag(ID, FLAGS.architectureId, choice);
+  else await token.document.unsetFlag(ID, FLAGS.architectureId);
   const name = architectures.find(a => a.id === choice)?.name;
   ui.notifications.info(choice ? `${token.name} is now an access point to ${name}.` : `${token.name} is no longer an access point.`);
   if (canvas.tokens.hud.object === token) canvas.tokens.hud.render();

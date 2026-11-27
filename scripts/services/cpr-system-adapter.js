@@ -1,4 +1,4 @@
-import { ABILITIES, ID, uid, assert, setting, safeImage, optionalDocument } from "../constants.js";
+import { ABILITIES, ID, FLAGS, uid, assert, setting, safeImage, optionalDocument } from "../constants.js";
 import { makeArchitecture, makeNode, validateArchitecture } from "./import-export-service.js";
 import { autoLayout } from "../graph/graph-layout.js";
 
@@ -285,7 +285,7 @@ export class CPRSystemAdapter {
     assert(item.type === "netarch", "Source is no longer a NET Architecture.");
     // World Item flags may reach players. Store only a non-sensitive pointer there;
     // full graph remains in the GM-only compendium, native floors remain untouched.
-    await item.setFlag(ID, "architectureId", a.id);
+    await item.setFlag(ID, FLAGS.architectureId, a.id);
   }
   async nativeGenerator(item) {
     assert(item.type === "netarch", "Native NET Architecture required.");
