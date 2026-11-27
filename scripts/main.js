@@ -6,6 +6,7 @@ import { SocketService, authority } from "./services/socket-service.js";
 import { SessionService } from "./services/session-service.js";
 import { ControlNodeService } from "./services/control-node-service.js";
 import { ChatService } from "./services/chat-service.js";
+import { NetSceneService } from "./scene/net-scene-service.js";
 import { ArchitectureManager } from "./apps/architecture-manager.js";
 import { ArchitectureEditor } from "./apps/architecture-editor.js";
 import { NetrunApp } from "./apps/netrun-app.js";
@@ -22,6 +23,7 @@ Hooks.once("ready", async () => {
       adapter,
       store: new ArchitectureService(),
       socket: new SocketService(),
+      scenes: new NetSceneService(),
       view: null,
       locallyClosed: false,
       ready: false

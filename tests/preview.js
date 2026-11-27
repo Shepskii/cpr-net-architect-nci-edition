@@ -287,6 +287,12 @@ const runtime = {
       throw Error("No live Foundry Documents in preview.");
     }
   },
+  scenes: {
+    find: () => null,
+    build: async () => {
+      throw Error("No live Foundry scenes in preview.");
+    }
+  },
   store: {
     list: () => clone(library),
     get: id => clone(library.find(a => a.id === id)),
