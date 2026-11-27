@@ -28,7 +28,7 @@ export function registerSettings({ copyFromUpstream } = {}) {
     default: true,
     restricted: true
   });
-  // Set once the first-load copy of NET Architect's architectures has run (ticket 03).
+  // Set once the first-load copy of NET Architect's architectures has run.
   game.settings.register(ID, "takenOver", {
     scope: "world",
     config: false,
@@ -99,6 +99,7 @@ export function registerSettings({ copyFromUpstream } = {}) {
     } : {})
   });
   // A settings button, not a window: the menu's app runs the copy instead of rendering.
+  // It stays a class because v12's registerMenu takes an application class, not a callback.
   game.settings.registerMenu(ID, "copyFromUpstream", {
     name: "NETA.settings.copyFromUpstream",
     label: "NETA.settings.copyFromUpstreamLabel",

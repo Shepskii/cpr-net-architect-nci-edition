@@ -1,4 +1,4 @@
-/** Jack-in rules for access points. Pure: no Foundry globals, so tickets reusing them (e.g. hidden access points) share one source. */
+/** Jack-in rules for access points. Pure: no Foundry globals, so the player's client, the authority and hidden access points share one source. */
 import { ID, FLAGS, gridSize } from "../constants.js";
 
 /**

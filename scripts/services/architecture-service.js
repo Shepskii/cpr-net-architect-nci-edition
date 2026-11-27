@@ -1,4 +1,4 @@
-import { ID, FLAGS, UPSTREAM_ID, PACK, clone, requireGM, assert, sameData } from "../constants.js";
+import { ID, FLAGS, UPSTREAM_ID, PACK, clone, requireGM, assert, sameData, log } from "../constants.js";
 import { validateArchitecture } from "./import-export-service.js";
 export class ArchitectureService {
   async initialize() {
@@ -116,7 +116,7 @@ export class ArchitectureService {
         copied++;
       } catch (error) {
         failed++;
-        console.warn(`NET Architect (NCI Edition) | Could not copy architecture ${a.id} from NET Architect:`, error);
+        log.warn(`Could not copy architecture ${a.id} from NET Architect:`, error);
       }
     }
     return { copied, failed };

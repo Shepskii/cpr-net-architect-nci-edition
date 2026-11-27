@@ -56,6 +56,9 @@ export const log = {
   debug(...args) {
     if (setting("debug")) console.debug("NET Architect (NCI Edition) |", ...args);
   },
+  warn(...args) {
+    console.warn("NET Architect (NCI Edition) |", ...args);
+  },
   error(error) {
     console.error("NET Architect (NCI Edition) |", error);
     ui.notifications.error(`NET Architect: ${error.message ?? error}`);

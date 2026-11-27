@@ -1,17 +1,17 @@
 // The NET scene, as pure data. The architecture's graph is the master copy (docs/adr/0001);
 // this module turns it into a scene plan, and a thin Foundry layer (net-scene-service.js)
-// applies the plan. No Foundry globals here.
+// applies the plan. No Foundry globals here, except CONST's image extensions when it exists.
 //
-// Art (ticket 08): planScene's second argument holds the art folders' file lists, the chosen
-// background and a random source. A node whose type has art (an image whose file name starts
-// with the type) gets an `image`, making it a tile instead of a drawing. Picks live on the graph:
+// Art: planScene's second argument holds the art folders' file lists, the chosen background
+// and a random source. A node whose type has art (an image whose file name starts with the
+// type) gets an `image`, making it a tile instead of a drawing. Picks live on the graph:
 // a node's `artChoice` (set in the editor) wins over its `artPick` (made at random by an earlier
 // build); the plan's `picks` lists the new random picks for the caller to store on the nodes.
+// backgroundWindow and chosenBackground turn the build window's background choice into planScene's.
 //
-// Where later work plugs in:
-// - The run view: a second export takes the session view and the plan's node entries
-//   (matched by `nodeId`, which the Foundry layer also stores on each tile or drawing) and
-//   says what's hidden, where the runner token goes and whether a drop is allowed.
+// The run view: runView takes a session view and the plan's node entries (matched by `nodeId`,
+// which the Foundry layer also stores on each tile or drawing) and says what's hidden, where
+// each runner's token stands, whether this user belongs on the scene and whether a drop is allowed.
 
 /**
  * @typedef {object} PlannedNode One node of the architecture, as a tile (with `image`) or a drawing.
