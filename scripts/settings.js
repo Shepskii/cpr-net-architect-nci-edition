@@ -10,6 +10,17 @@ export function registerSettings() {
     restricted: true,
     requiresReload: true
   });
+  // The GM's own art for NET scenes (net-scene.js). Optional: without them, nodes are drawn.
+  for (const key of ["tileArtFolder", "backgroundFolder"]) game.settings.register(ID, key, {
+    name: `NETA.settings.${key}`,
+    hint: `NETA.settings.${key}Hint`,
+    scope: "world",
+    config: true,
+    type: String,
+    default: "",
+    filePicker: "folder",
+    restricted: true
+  });
   const fields = {
     defaultTheme: ["world", String, "red", {
       red: "Cyberpunk RED",

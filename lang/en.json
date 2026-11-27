@@ -23,7 +23,11 @@
       "intensity": "Animation intensity",
       "uiScale": "NET UI scale",
       "openObserver": "Auto-open spectator window",
-      "rememberPosition": "Remember NET window position"
+      "rememberPosition": "Remember NET window position",
+      "tileArtFolder": "Tile art folder",
+      "tileArtFolderHint": "Optional. Images for NET scene tiles, matched to a node type by the start of the file name (for example password.webp, blackice-2.png). With several for one type, each node gets one at random. Nodes with no match are drawn as labelled shapes.",
+      "backgroundFolder": "Scene backgrounds folder",
+      "backgroundFolderHint": "Optional. Images offered as the backdrop when building a NET scene, stretched to cover it. None keeps the scene plain and dark."
     }
   }
 }
