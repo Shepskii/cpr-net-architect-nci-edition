@@ -10,6 +10,7 @@ export function buildAPI(runtime) {
     startNetrun: (id, actorUuid, options) => runtime.sessions.start(id, actorUuid, options),
     endNetrun: () => runtime.runApp.send("end"),
     getActiveSession: () => clone(runtime.view),
+    addRunItem: (nodeId, itemUuid, options) => runtime.sessions.addRunItem(nodeId, itemUuid, options),
     revealNode: nodeId => {
       requireGM();
       return runtime.runApp.send("reveal", {
