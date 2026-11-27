@@ -180,25 +180,29 @@ function decorateHUD(runtime, hud, html) {
 }
 
 /** The GM links the token to an architecture, changes it, or removes the link. */
-async function linkArchitecture(runtime, token) {
+export async function linkArchitecture(runtime, token) {
   const architectures = runtime.store.list().sort((a, b) => a.name.localeCompare(b.name));
   const current = linkedArchitectureId(token.document);
   if (!architectures.length && !current) return ui.notifications.warn("Create an architecture in NET Architect first.");
   const known = architectures.some(a => a.id === current);
   const options = (current && !known ? `<option value="${escapeHTML(current)}" selected>(deleted architecture)</option>` : "")
     + architectures.map(a => `<option value="${escapeHTML(a.id)}"${a.id === current ? " selected" : ""}>${escapeHTML(a.name)}</option>`).join("");
-  const choice = await foundry.applications.api.DialogV2.wait({
+  const result = await foundry.applications.api.DialogV2.wait({
     window: { title: `Access point: ${token.name}` },
     content: `<div class="form-group"><label>Architecture</label><div class="form-fields"><select name="architectureId">${options}</select></div></div>`
       + `<p class="hint">A player with their Netrunner selected right-clicks this token and chooses Jack in.</p>`,
     rejectClose: false,
+    // DialogV2 resolves a button's callback result, or its action when that's null: so only Link and Remove
+    // return a choice, as an object. Cancel resolves "cancel" and closing the window null, and both change nothing.
     buttons: [
-      { action: "link", label: current ? "Change" : "Link", icon: "fas fa-plug", default: true, callback: (event, button) => button.form.elements.architectureId.value },
-      ...(current ? [{ action: "remove", label: "Remove", icon: "fas fa-unlink", callback: () => "" }] : []),
-      { action: "cancel", label: "Cancel", icon: "fas fa-times", callback: () => null }
+      { action: "link", label: current ? "Change" : "Link", icon: "fas fa-plug", default: true, callback: (event, button) => ({ architectureId: button.form.elements.architectureId.value }) },
+      ...(current ? [{ action: "remove", label: "Remove", icon: "fas fa-unlink", callback: () => ({ architectureId: "" }) }] : []),
+      { action: "cancel", label: "Cancel", icon: "fas fa-times" }
     ]
   });
-  if (choice === null || choice === undefined || choice === current) return;
+  if (typeof result?.architectureId !== "string") return;
+  const choice = result.architectureId;
+  if (choice === current) return;
   if (choice) await token.document.setFlag(ID, "architectureId", choice);
   else await token.document.unsetFlag(ID, "architectureId");
   const name = architectures.find(a => a.id === choice)?.name;
