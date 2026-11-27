@@ -100,3 +100,30 @@ test("transport key flag contains no private key material", async () => {
   assert.ok(!value.d);
   assert.equal(value.key_ops.length, 0);
 });
+test("run hook events travel encrypted from the authority only, and fire on the receiving client", async () => {
+  const users = ["gm", "runner"].map(id => ({ id, isGM: id === "gm", active: true, flags: {},
+    getFlag: (_scope, key) => users.find(u => u.id === id).flags[key],
+    async setFlag(_scope, key, data) { this.flags[key] = data; } }));
+  users.get = id => users.find(u => u.id === id);
+  const packets = [], fired = [];
+  globalThis.game = { users, user: users[0], socket: { on() {}, emit(_c, p) { packets.push(p); } }, settings: { get: () => false } };
+  globalThis.Hooks = { callAll: (name, payload) => fired.push({ name, payload }) };
+  const services = {};
+  for (const user of users) {
+    game.user = user;
+    services[user.id] = new SocketService();
+    await services[user.id].initialize(async () => {}, async () => {});
+  }
+  const events = [{ hook: "cprNetArchitectNci.runEnded", payload: { sessionId: "SECRET-RUN" } }];
+  game.user = users[0];
+  await services.gm.hooks(users[1], events);
+  const packet = packets.pop();
+  assert.ok(!JSON.stringify(packet).includes("SECRET-RUN"));
+  game.user = users[1];
+  await services.runner.receive(packet);
+  assert.deepEqual(fired, [{ name: "cprNetArchitectNci.runEnded", payload: { sessionId: "SECRET-RUN" } }]);
+  await services.runner.send("gm", { kind: "hooks", events });
+  game.user = users[0];
+  await assert.rejects(services.gm.receive(packets.pop()), /authority/);
+  assert.equal(fired.length, 1);
+});

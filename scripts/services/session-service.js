@@ -5,6 +5,7 @@ import { canRun, canView, getVisibleSessionStateForUser } from "./permission-ser
 import { neighbors } from "../graph/graph-layout.js";
 import { NetCombatService } from "./net-combat-service.js";
 import { NetParticipantService } from "./net-participant-service.js";
+import { runEvents, fireRunHooks } from "./run-hooks.js";
 const add = (array, id) => {
   if (!array.includes(id)) array.push(id);
 };
@@ -33,6 +34,8 @@ export class SessionService {
   async restore() {
     await this.store.refresh();
     this.session = ensureRunners(this.store.loadSession());
+    // Hooks follow changes saved from here on; a reload must not fire them again.
+    this.saved = clone(this.session);
     this.pendingRolls.clear();
     if (this.session) {
       await this.netCombat.hydrateLegacy();
@@ -128,6 +131,26 @@ export class SessionService {
     s.observers = s.observers.filter(id => id !== user.id);
     await this.commit(true);
   }
+  /** API: attach an Item to a node in the live run's copy of the architecture. The saved architecture is unchanged. */
+  addRunItem(nodeId, itemUuid, { visible = false } = {}) {
+    const task = this.queue.then(async () => {
+      requireGM();
+      assert(this.isAuthority(), "Add run items from the authoritative GM's client (lowest connected GM user ID).");
+      const s = this.session;
+      assert(s, "No active NETRUN.");
+      const node = s.architecture.nodes.find(n => n.id === nodeId);
+      assert(node, "Node does not exist.");
+      assert(node.attachments.length < 30, "Maximum 30 attachments per node.");
+      const item = await optionalDocument(itemUuid);
+      assert(item?.documentName === "Item", "Run items must be Items. No Item was found for that uuid.");
+      const attachment = { id: uid(), uuid: item.uuid, visible: visible === true };
+      node.attachments.push(attachment);
+      await this.commit();
+      return attachment.id;
+    });
+    this.queue = task.catch(error => log.debug("Run item rejected", error.message));
+    return task;
+  }
 
   async projection(user) {
     const state = getVisibleSessionStateForUser(this.session, user);
@@ -159,15 +182,28 @@ export class SessionService {
   async commit(open = false) {
     this.session.revision++;
     await this.refreshProfile();
-    await this.store.saveSession(this.session);
+    await this.save(this.session);
     await this.publish(open);
+  }
+  /** Save the session, then fire the run hooks for what changed since the last save, here and on every other client. */
+  async save(session) {
+    await this.store.saveSession(session);
+    const events = runEvents(this.saved ?? null, session);
+    this.saved = clone(session);
+    if (!events.length) return;
+    await fireRunHooks(events);
+    const others = game.users.filter(u => u.active && u.id !== game.user.id);
+    const results = await Promise.allSettled(others.map(async u => this.socket.hooks?.(u, events)));
+    results.forEach(r => {
+      if (r.status === "rejected") log.debug("Hook delivery unavailable", r.reason.message);
+    });
   }
   async end() {
     this.pendingRolls.clear();
     const old = this.session;
     assert(old, "No active NETRUN.");
     this.session = null;
-    await this.store.saveSession(null);
+    await this.save(null);
     if (setting("storeLogs")) await this.store.saveLog({
       ...old,
       status: "ended",
@@ -398,8 +434,8 @@ export class SessionService {
       s.claimedAttachments ??= {};
       assert(!s.claimedAttachments[key], "This item has already been taken.");
       const claim = `${s.id}:${key}`;
-      const existing = actor.items.find(i => i.getFlag(ID, "lootClaim") === claim);
-      if (!existing) {
+      let taken = actor.items.find(i => i.getFlag(ID, "lootClaim") === claim);
+      if (!taken) {
         const data = item.toObject();
         delete data._id;
         delete data.folder;
@@ -412,8 +448,11 @@ export class SessionService {
         assert(!data.system.core, "Core character Items cannot be picked up.");
         const created = await actor.createEmbeddedDocuments("Item", [data], { createInstalled: false, CPRsplitStack: true });
         assert(created.length, "CPR could not add this Item to the runner.");
+        taken = created[0];
       }
-      s.claimedAttachments[key] = true;
+      // Who took what, for the run hooks. Older saved runs hold plain `true` here.
+      s.claimedAttachments[key] = { nodeId: node.id, attachmentId: attachment.id, sourceUuid: attachment.uuid,
+        itemUuid: taken.uuid ?? null, actorUuid: actor.uuid, userId: s.runner.userId };
       await this.commit();
       return;
     }

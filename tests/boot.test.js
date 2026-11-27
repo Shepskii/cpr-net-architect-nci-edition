@@ -113,6 +113,7 @@ test("module initializes under v12-shaped API and publishes controls/API without
   assert.deepEqual(infos, ["NET Architect (NCI Edition): this world has no NET Architect storage to copy from."], "the settings button explains why it copied nothing");
   assert.equal(typeof module.api.openManager, "function");
   assert.equal(module.api.getActiveSession(), null);
+  await assert.rejects(module.api.addRunItem("node", "Item.x", { visible: true }), /No active NETRUN/);
   const controls = [{
     name: "token",
     tools: []
