@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { makeArchitecture, makeNode } from "../scripts/services/import-export-service.js";
+import { makeArchitecture, makeNode, validateArchitecture } from "../scripts/services/import-export-service.js";
 import { planScene } from "../scripts/scene/net-scene.js";
+import { TYPES } from "../scripts/constants.js";
 
 // Three nodes laid out as an L in the graph: B is 270 right of A, C is 180 below A.
 function architecture() {
@@ -86,4 +87,113 @@ test("planning again after editing the graph matches the new graph", () => {
 
 test("the scene background is plain and dark", () => {
   assert.deepEqual(planScene(architecture()).background, { image: null, color: "#05070b" });
+});
+
+// Art: file lists as Foundry's file browser gives them (paths, URL-encoded).
+const ART = "worlds/night-city/net%20art";
+const art = (...names) => names.map(name => `${ART}/${name}`);
+const noRandom = () => assert.fail("nothing to pick at random");
+
+test("a node becomes a tile when an image's file name starts with its type", () => {
+  const a = architecture();
+  for (const type of TYPES) a.nodes.push(Object.assign(makeNode(type, 60, 600), { name: type }));
+  const tiles = art(...TYPES.map(type => `${type}${type === "blackice" ? "-2.png" : ".webp"}`), "README.txt");
+  const plan = planScene(a, { tiles, random: noRandom });
+  for (const type of TYPES) {
+    const node = a.nodes.findLast(n => n.type === type);
+    assert.equal(byNode(plan, node.id).image, `${ART}/${type}${type === "blackice" ? "-2.png" : ".webp"}`, type);
+  }
+});
+
+test("with several images for a type, each node gets one at random, and the plan says what to store", () => {
+  const a = architecture();
+  const ice = [makeNode("blackice", 60, 600), makeNode("blackice", 330, 600)];
+  a.nodes.push(...ice);
+  const tiles = art("blackice-1.png", "blackice-2.png", "blackice-3.png", "password.webp");
+  const rolls = [0.5, 0.9];
+  const plan = planScene(a, { tiles, random: () => rolls.shift() });
+  assert.deepEqual(ice.map(n => byNode(plan, n.id).image), [`${ART}/blackice-2.png`, `${ART}/blackice-3.png`]);
+  assert.deepEqual(plan.picks, {
+    [a.nodes[1].id]: `${ART}/password.webp`,
+    [ice[0].id]: `${ART}/blackice-2.png`,
+    [ice[1].id]: `${ART}/blackice-3.png`
+  }, "new picks, to store on the nodes");
+});
+
+test("a stored pick is kept on rebuild while it's still in the folder and still fits the type", () => {
+  const a = architecture();
+  const [, door, payroll] = a.nodes;
+  const tiles = art("password-1.png", "password-2.png", "file-1.png", "file-2.png", "control.png");
+  door.artPick = `${ART}/password-2.png`;
+  payroll.artPick = `${ART}/file-9.png`;
+  const kept = planScene(a, { tiles, random: () => 0 });
+  assert.equal(byNode(kept, door.id).image, `${ART}/password-2.png`, "kept, not re-rolled");
+  assert.equal(byNode(kept, payroll.id).image, `${ART}/file-1.png`, "a pick that left the folder is picked again");
+  assert.deepEqual(kept.picks, { [payroll.id]: `${ART}/file-1.png` }, "only new picks need storing");
+  payroll.artPick = kept.picks[payroll.id];
+  door.type = "control";
+  const retyped = planScene(a, { tiles, random: noRandom });
+  assert.equal(byNode(retyped, door.id).image, `${ART}/control.png`, "a node whose type changed gets art for its new type");
+});
+
+test("an image chosen in the editor overrides the pick, whatever its name, while it's in the folder", () => {
+  const a = architecture();
+  const [entry, door] = a.nodes;
+  const tiles = art("password-1.png", "password-2.png", "vault%20door.jpg");
+  door.artChoice = `${ART}/vault%20door.jpg`;
+  entry.artChoice = `${ART}/vault%20door.jpg`;
+  const plan = planScene(a, { tiles, random: noRandom });
+  assert.equal(byNode(plan, door.id).image, `${ART}/vault%20door.jpg`);
+  assert.equal(byNode(plan, entry.id).image, `${ART}/vault%20door.jpg`, "even for a type with no art of its own");
+  assert.deepEqual(plan.picks, {}, "a chosen image needs no pick");
+  door.artChoice = `${ART}/deleted.png`;
+  assert.equal(byNode(planScene(a, { tiles, random: () => 0 }), door.id).image, `${ART}/password-1.png`, "a choice that left the folder falls back to a pick");
+});
+
+test("a node stays a drawing when no image fits its type, or there's no art folder", () => {
+  const a = architecture();
+  const [, door, payroll] = a.nodes;
+  const plan = planScene(a, { tiles: art("password-notes.txt", "data.png", "my-password.png"), random: noRandom });
+  assert.deepEqual(plan.nodes.map(n => n.image), [null, null, null], "only images whose name starts with the type count");
+  door.artChoice = `${ART}/password.png`;
+  payroll.artPick = `${ART}/file.png`;
+  const none = planScene(a, { tiles: [], random: noRandom });
+  assert.deepEqual(none.nodes.map(n => n.image), [null, null, null], "no folder: every node is drawn");
+  assert.deepEqual(none.picks, {});
+});
+
+test("the chosen background covers the scene while it's in the backgrounds folder", () => {
+  const backgrounds = art("grid.webp", "red%20rain.jpg");
+  const plan = planScene(architecture(), { backgrounds, background: `${ART}/red%20rain.jpg` });
+  assert.deepEqual(plan.background, { image: `${ART}/red%20rain.jpg`, color: "#05070b" });
+  assert.equal(planScene(architecture(), { backgrounds, background: null }).background.image, null, "None keeps it plain and dark");
+  assert.equal(planScene(architecture(), { backgrounds, background: `${ART}/gone.webp` }).background.image, null, "a background that left the folder is dropped");
+});
+
+test("art picks, choices and the background choice are kept when the architecture is saved", () => {
+  const a = architecture();
+  const [entry, door, payroll] = a.nodes;
+  door.artPick = `${ART}/password-2.png`;
+  payroll.artChoice = `${ART}/vault%20door.jpg`;
+  a.sceneBackground = `${ART}/red%20rain.jpg`;
+  entry.artChoice = "javascript:alert(1)";
+  const saved = validateArchitecture(a);
+  assert.equal(saved.nodes[1].artPick, `${ART}/password-2.png`);
+  assert.equal(saved.nodes[2].artChoice, `${ART}/vault%20door.jpg`);
+  assert.equal(saved.sceneBackground, `${ART}/red%20rain.jpg`);
+  assert.equal(saved.nodes[0].artChoice, "", "a script URL is no image");
+  const fresh = validateArchitecture(architecture());
+  assert.deepEqual([fresh.nodes[0].artPick, fresh.nodes[0].artChoice, fresh.sceneBackground], ["", "", ""], "nothing picked or chosen yet");
+});
+
+test("a line stops at the edge of a tile, so it never crosses the art", () => {
+  // Foundry draws drawings over tiles, so a line to a tile's centre would cut across its image.
+  const a = architecture();
+  const [entry, door, payroll] = a.nodes;
+  const plan = planScene(a, { tiles: art("password.png"), random: noRandom });
+  const tile = byNode(plan, door.id), drawn = byNode(plan, entry.id);
+  const [toDoor, toPayroll] = plan.lines;
+  assert.deepEqual(toDoor.from, centre(drawn), "a drawn node keeps its line to the centre");
+  assert.deepEqual(toDoor.to, { x: tile.x, y: centre(tile).y }, "level with the tile, the line ends on its left edge");
+  assert.deepEqual(toPayroll, { edgeId: "e2", from: centre(drawn), to: centre(byNode(plan, payroll.id)) }, "lines between drawings are unchanged");
 });

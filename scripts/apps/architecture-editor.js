@@ -7,6 +7,15 @@ import { renderGraph } from "../graph/graph-renderer.js";
 import { GraphInteractions } from "../graph/graph-interactions.js";
 import { SCENE_FOLDER } from "../scene/net-scene-service.js";
 import { NETApplication, button as b, field, check, options, formDialog } from "./ui.js";
+// An art file's name, for lists: the last part of its path, decoded.
+const artName = path => {
+  const name = String(path).split("/").pop();
+  try {
+    return decodeURIComponent(name);
+  } catch {
+    return name;
+  }
+};
 export class ArchitectureEditor extends NETApplication {
   constructor(runtime, architecture) {
     super({
@@ -22,13 +31,15 @@ export class ArchitectureEditor extends NETApplication {
   async getData() {
     const a = this.architecture,
       n = a.nodes.find(n => n.id === this.selected);
+    // The art folders are listed once per editor, and again on each Build.
+    this.art ??= await this.runtime.scenes.artFiles();
     let inspector = "<p>Select a node.</p>";
     if (n) {
       const attachments = await Promise.all(n.attachments.map(async x => {
         const doc = await optionalDocument(x.uuid);
         return `<li>${e(doc?.name ?? "Missing Document")} <small>${e(doc?.documentName ?? x.uuid)}</small>${b("attachment-open", "Open", `data-id="${x.id}"`)}${b("attachment-visibility", x.visible ? "Player-visible" : "GM-only", `data-id="${x.id}"`)}${this.runtime.adapter.isIce(doc) ? b("ice-config", "Configure ICE", `data-id="${x.id}"`) : ""}${b("attachment-remove", "Remove", `data-id="${x.id}"`)}</li>`;
       }));
-      inspector = `<h3>NODE CONFIGURATION</h3><form class="neta-node-form" data-node-id="${e(n.id)}">${field("name", "Name", n.name)}<label>Type<select name="type">${options([...new Set([...TYPES, n.type])], n.type)}</select></label>${field("customType", "Custom type (optional)", "")}${field("depth", "Floor / depth", n.depth ?? "", "number")}${field("icon", "Icon / symbol", n.icon)}${field("color", "Accent", n.color || "#ee354e", "color")}<label>Player notes<textarea name="notes">${e(n.notes)}</textarea></label><label>GM notes<textarea name="gmNotes">${e(n.gmNotes)}</textarea></label>${check("alwaysVisible", "Always show node (connections only nearby)", n.alwaysVisible)}${check("bypassAllowed", "Allow bypass without cracking (GM can change during run)", n.bypassAllowed)}<h4>CHALLENGE</h4>${check("enabled", "Enable Interface check", n.challenge.enabled)}<label>Native action<select name="action">${options(ABILITIES, n.challenge.action)}</select></label>${field("dv", "Difficulty Value", n.challenge.dv, "number")}${[["revealOnSuccess", "Reveal on success"], ["allowRetry", "Allow retry"], ["blocksOnFailure", "Failure blocks movement"], ["activateIceOnFailure", "Failure activates attached ICE"], ["autoResolve", "Automatically resolve"], ["requireApproval", "GM approval required"]].map(([key, label]) => check(key, label, n.challenge[key])).join("")}</form><div class="neta-toolbar">${b("entry", "Set Entry")}${b("duplicate-node", "Duplicate")}${b("delete-node", "Delete")}</div><h4>CONNECTIONS</h4><label>Connect to<select class="neta-connect-target">${options(a.nodes.filter(x => x.id !== n.id).map(x => [x.id, x.name]))}</select></label>${b("connect", "Connect")}<ul>${a.edges.filter(x => x.from === n.id || x.to === n.id).map(edge => `<li>${e(a.nodes.find(x => x.id === (edge.from === n.id ? edge.to : edge.from))?.name)}${b("disconnect", "Disconnect", `data-id="${edge.id}"`)}${b("reconnect", "Reconnect", `data-id="${edge.id}"`)}</li>`).join("")}</ul><h4>ATTACHMENTS</h4><p class="neta-muted">Drop Actors, Items, Journals, Pages, or Macros onto the node. New links are GM-only.</p><ul>${attachments.join("")}</ul><h4>MEATSPACE CONTROLS</h4>${b("add-control", "Add Control Action")}<ul>${n.controls.map(c => `<li>${e(c.label)} <small>${e(c.documentType)} / ${e(c.action)} ${c.approved ? "APPROVED" : ""}</small>${b("edit-control", "Edit", `data-id="${c.id}"`)}${b("remove-control", "Remove", `data-id="${c.id}"`)}</li>`).join("")}</ul>`;
+      inspector = `<h3>NODE CONFIGURATION</h3><form class="neta-node-form" data-node-id="${e(n.id)}">${field("name", "Name", n.name)}<label>Type<select name="type">${options([...new Set([...TYPES, n.type])], n.type)}</select></label>${field("customType", "Custom type (optional)", "")}${field("depth", "Floor / depth", n.depth ?? "", "number")}${field("icon", "Icon / symbol", n.icon)}${field("color", "Accent", n.color || "#ee354e", "color")}${this.artField(n)}<label>Player notes<textarea name="notes">${e(n.notes)}</textarea></label><label>GM notes<textarea name="gmNotes">${e(n.gmNotes)}</textarea></label>${check("alwaysVisible", "Always show node (connections only nearby)", n.alwaysVisible)}${check("bypassAllowed", "Allow bypass without cracking (GM can change during run)", n.bypassAllowed)}<h4>CHALLENGE</h4>${check("enabled", "Enable Interface check", n.challenge.enabled)}<label>Native action<select name="action">${options(ABILITIES, n.challenge.action)}</select></label>${field("dv", "Difficulty Value", n.challenge.dv, "number")}${[["revealOnSuccess", "Reveal on success"], ["allowRetry", "Allow retry"], ["blocksOnFailure", "Failure blocks movement"], ["activateIceOnFailure", "Failure activates attached ICE"], ["autoResolve", "Automatically resolve"], ["requireApproval", "GM approval required"]].map(([key, label]) => check(key, label, n.challenge[key])).join("")}</form><div class="neta-toolbar">${b("entry", "Set Entry")}${b("duplicate-node", "Duplicate")}${b("delete-node", "Delete")}</div><h4>CONNECTIONS</h4><label>Connect to<select class="neta-connect-target">${options(a.nodes.filter(x => x.id !== n.id).map(x => [x.id, x.name]))}</select></label>${b("connect", "Connect")}<ul>${a.edges.filter(x => x.from === n.id || x.to === n.id).map(edge => `<li>${e(a.nodes.find(x => x.id === (edge.from === n.id ? edge.to : edge.from))?.name)}${b("disconnect", "Disconnect", `data-id="${edge.id}"`)}${b("reconnect", "Reconnect", `data-id="${edge.id}"`)}</li>`).join("")}</ul><h4>ATTACHMENTS</h4><p class="neta-muted">Drop Actors, Items, Journals, Pages, or Macros onto the node. New links are GM-only.</p><ul>${attachments.join("")}</ul><h4>MEATSPACE CONTROLS</h4>${b("add-control", "Add Control Action")}<ul>${n.controls.map(c => `<li>${e(c.label)} <small>${e(c.documentType)} / ${e(c.action)} ${c.approved ? "APPROVED" : ""}</small>${b("edit-control", "Edit", `data-id="${c.id}"`)}${b("remove-control", "Remove", `data-id="${c.id}"`)}</li>`).join("")}</ul>`;
     }
     return {
       body: `<div class="neta-shell neta-theme-${a.theme}"><header class="neta-header"><div><span class="neta-kicker">NET ARCHITECT / EDIT MODE ${this.dirty ? "/ UNSAVED" : ""}</span><h2>${e(a.name)}</h2></div><div class="neta-toolbar">${b("settings", "Name / Theme")}${b("add", "Add Node")}${b("layout", "Auto-layout")}${b("fit", "Fit")}${b("export", "Export")}${b("sync-native", "Link CPR Item")}${this.sceneButtons()}${b("save", this.saving ? "Saving…" : "Save Architecture", this.saving ? "disabled" : "")}</div></header>${this.saveError ? `<p class="neta-save-error" role="alert">${e(this.saveError)}</p>` : ""}<main class="neta-main">${renderGraph(a, {
@@ -36,6 +47,13 @@ export class ArchitectureEditor extends NETApplication {
         edit: true
       })}<aside class="neta-inspector">${inspector}${participantPanel(a, a.participants, true, true)}</aside></main><footer>EDIT MODE · UUID-linked content · Save before starting a NETRUN</footer></div>`
     };
+  }
+  /** The node's tile image on the NET scene: picked by type from the tile art folder, or chosen here. */
+  artField(n) {
+    const tiles = this.art?.tiles ?? [];
+    if (!tiles.length && !n.artChoice) return `<p class="neta-muted">Tile image: set a Tile art folder in the module settings to use your own art on the NET scene.</p>`;
+    const choices = [["", "By type (picked from the folder)"], ...(n.artChoice && !tiles.includes(n.artChoice) ? [[n.artChoice, `${artName(n.artChoice)} (not in the folder)`]] : []), ...tiles.map(path => [path, artName(path)])];
+    return `<label>Tile image<select name="artChoice">${options(choices, n.artChoice)}</select></label>`;
   }
   sceneButtons() {
     const built = this.runtime.scenes.find(this.architecture.id);
@@ -49,8 +67,29 @@ export class ArchitectureEditor extends NETApplication {
     this.building = true;
     this.render(false, { focus: false });
     try {
-      const { scene, rebuilt } = await this.runtime.scenes.build(this.architecture);
+      const a = this.architecture;
+      this.art = await this.runtime.scenes.artFiles();
+      // The build window: only needed when there are backgrounds to choose from.
+      let background = null;
+      if (this.art.backgrounds.length) {
+        const again = !!this.runtime.scenes.find(a.id);
+        const chosen = this.art.backgrounds.includes(a.sceneBackground) ? a.sceneBackground : "";
+        const f = await formDialog(again ? "Rebuild NET scene" : "Build NET scene", `<label>Background<select name="background">${options([["", "None (plain dark)"], ...this.art.backgrounds.map(path => [path, artName(path)])], chosen)}</select></label><p class="neta-muted">The background is stretched to cover the scene.</p>`, again ? "Rebuild" : "Build");
+        if (!f) return;
+        background = f.background || null;
+        if (a.sceneBackground !== (background ?? "")) {
+          a.sceneBackground = background ?? "";
+          this.dirty = true;
+        }
+      }
+      const { scene, rebuilt, picks } = await this.runtime.scenes.build(a, { background });
       ui.notifications.info(rebuilt ? `Rebuilt the NET scene "${scene.name}" from the graph.` : `Built the NET scene "${scene.name}" in the "${SCENE_FOLDER}" scene folder.`);
+      // Store the new random picks on the nodes, so the next rebuild keeps them (docs/adr/0001).
+      for (const node of a.nodes) if (picks[node.id] && node.artPick !== picks[node.id]) {
+        node.artPick = picks[node.id];
+        this.dirty = true;
+      }
+      if (this.dirty) await this.saveArchitecture();
     } finally {
       this.building = false;
       this.render(false, { focus: false });
@@ -83,6 +122,7 @@ export class ArchitectureEditor extends NETApplication {
     const before = clone(n);
     const f = Object.fromEntries(new FormData(form));
     for (const key of ["name", "icon", "color", "notes", "gmNotes"]) n[key] = f[key];
+    if (form.elements.artChoice) n.artChoice = f.artChoice ?? "";
     n.alwaysVisible = form.elements.alwaysVisible.checked;
     n.bypassAllowed = form.elements.bypassAllowed.checked;
     n.type = f.customType || f.type;

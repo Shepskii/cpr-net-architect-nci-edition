@@ -289,6 +289,7 @@ const runtime = {
   },
   scenes: {
     find: () => null,
+    artFiles: async () => ({ tiles: [], backgrounds: [] }),
     build: async () => {
       throw Error("No live Foundry scenes in preview.");
     }
