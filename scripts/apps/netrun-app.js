@@ -87,9 +87,10 @@ export class NetrunApp extends NETApplication {
     }).catch(log.error));
     if (s.event && s.event.id !== this.lastEvent) {
       this.lastEvent = s.event.id;
-      const shell = this.root.querySelector(".neta-shell");
-      shell.classList.add(s.event.success ? "neta-success" : "neta-failure");
-      setTimeout(() => shell.classList.remove("neta-success", "neta-failure"), 850);
+      // On a re-render Foundry hands over only the template content, whose outer element is the shell itself.
+      const shell = this.root.matches(".neta-shell") ? this.root : this.root.querySelector(".neta-shell");
+      shell?.classList.add(s.event.success ? "neta-success" : "neta-failure");
+      setTimeout(() => shell?.classList.remove("neta-success", "neta-failure"), 850);
       this.sound(s.event.success);
     }
   }

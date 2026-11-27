@@ -1,7 +1,7 @@
-import test from "node:test";
+import test, { mock } from "node:test";
 import assert from "node:assert/strict";
 import { CPRSystemAdapter } from "../scripts/services/cpr-system-adapter.js";
-globalThis.Application = class { constructor() {} static get defaultOptions() { return {}; } };
+globalThis.Application = class { constructor() {} static get defaultOptions() { return {}; } activateListeners() {} };
 const { NetrunApp } = await import("../scripts/apps/netrun-app.js");
 const { NetCombatApp } = await import("../scripts/apps/net-combat-app.js");
 const { loginView } = await import("../scripts/apps/login-app.js");
@@ -110,4 +110,32 @@ test("inline journal reader enriches allowed pages with secrets disabled and exc
   assert.equal(enrichOptions.secrets, false);
   journal.testUserPermission = () => false;
   assert.ok(!(await app.journalContent("JournalEntry.a")).includes("Shipment 42"));
+});
+test("live NETRUN flashes each new result on first render and on re-render, where the rendered root is the shell itself", () => {
+  mock.timers.enable({ apis: ["setTimeout"] });
+  try {
+    globalThis.game = { settings: { get: () => false } };
+    globalThis.matchMedia = () => ({ matches: false });
+    const element = classes => {
+      const list = new Set(classes);
+      return { classList: { add: (...c) => c.forEach(x => list.add(x)), remove: (...c) => c.forEach(x => list.delete(x)), toggle: (c, on) => on ? list.add(c) : list.delete(c), contains: c => list.has(c) },
+        style: { setProperty() {} }, children: [], matches: sel => list.has(sel.slice(1)),
+        querySelector(sel) { return this.children.find(child => child.matches(sel)) ?? null; } };
+    };
+    const jq = root => ({ 0: root, find: () => ({ on() {} }) });
+    const runtime = { view: { role: "runner", status: "active", architecture: { nodes: [], edges: [] }, event: { id: "jack-in", success: true, text: "LINK ESTABLISHED" } } };
+    const app = new NetrunApp(runtime);
+    const windowEl = element(["neta-window"]), firstShell = element(["neta-shell"]);
+    windowEl.children.push(firstShell);
+    app.activateListeners(jq(windowEl));
+    assert.ok(firstShell.classList.contains("neta-success"));
+    mock.timers.tick(850);
+    assert.ok(!firstShell.classList.contains("neta-success"));
+    runtime.view.event = { id: "access", success: false, text: "ACCESS DENIED" };
+    const shell = element(["neta-shell"]);
+    app.activateListeners(jq(shell));
+    assert.ok(shell.classList.contains("neta-failure"));
+    mock.timers.tick(850);
+    assert.ok(!shell.classList.contains("neta-failure"));
+  } finally { mock.timers.reset(); }
 });
