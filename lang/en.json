@@ -23,7 +23,10 @@
       "intensity": "Animation intensity",
       "uiScale": "NET UI scale",
       "openObserver": "Auto-open spectator window",
-      "rememberPosition": "Remember NET window position"
+      "rememberPosition": "Remember NET window position",
+      "copyFromUpstream": "Copy from NET Architect",
+      "copyFromUpstreamLabel": "Copy from NET Architect",
+      "copyFromUpstreamHint": "Copies architectures from the original NET Architect's storage that this module doesn't have yet, keeping their ids. Existing architectures here are never changed, and NET Architect's own storage is only read."
     }
   }
 }

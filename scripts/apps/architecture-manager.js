@@ -94,9 +94,8 @@ export class ArchitectureManager extends NETApplication {
           assert(items.length, "No native NET Architecture Items exist in this world.");
           const f = await formDialog("Import from CPR", `<label>NET Architecture<select name="id">${options(items.map(i => [i.id, i.name]))}</select></label><p>Native floor content is retained. Review inferred branch junctions in the editor and attach actual ICE Documents.</p>`);
           if (f) {
-            const item = game.items.get(f.id),
-              linked = item.getFlag(ID, "architectureId");
-            const a = linked ? store.get(linked) : await store.save(this.runtime.adapter.importNative(item));
+            const item = game.items.get(f.id);
+            const a = store.linkedArchitecture(item) ?? await store.save(this.runtime.adapter.importNative(item));
             this.runtime.openEditor(a);
           }
           break;
