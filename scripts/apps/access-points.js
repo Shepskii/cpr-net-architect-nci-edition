@@ -1,5 +1,5 @@
 import { ID, assert, escapeHTML, log, moduleActive, setting } from "../constants.js";
-import { jackInRefusal, linkedArchitectureId, footprint, gridOf, canSeeAccessPoint, revealedAccessPointAt, SCENE_TOOLS } from "../services/access-point-rules.js";
+import { jackInCheck, linkedArchitectureId, canSeeAccessPoint, revealedAccessPointAt, SCENE_TOOLS } from "../services/access-point-rules.js";
 
 /** Access points: a token linked to an architecture, where a player jacks in with their selected Netrunner. */
 
@@ -17,13 +17,7 @@ export function jackInBlocked(runtime, token) {
   if (!linkedArchitectureId(doc)) return "This token is not an access point.";
   if (!canSeeAccessPoint(doc, game.user, moduleActive(SCENE_TOOLS))) return "You cannot see that access point.";
   const runner = selectedNetrunner(runtime.adapter, doc);
-  return jackInRefusal({
-    runner: runner ? footprint(documentOf(runner)) : null,
-    accessPoint: footprint(doc),
-    grid: gridOf(doc),
-    reach: Number(setting("accessPointReach")) || 0,
-    runActive: !!runtime.view
-  });
+  return jackInCheck({ runner: documentOf(runner), accessPoint: doc, reach: setting("accessPointReach"), runActive: !!runtime.view });
 }
 
 /** Jack in at an access point token (a placeable, a token document or its uuid): the checks, the GM's approval if on, then the start. */

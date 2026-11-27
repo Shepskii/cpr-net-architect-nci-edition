@@ -1,6 +1,6 @@
 import { MAX_RUNNERS, ensureRunners, syncRunner, selectRunner } from "./runner-state.js";
 import { ID, uid, clone, assert, setting, moduleActive, requireGM, log, optionalDocument, escapeHTML } from "../constants.js";
-import { jackInRefusal, linkedArchitectureId, footprint, gridOf, canSeeAccessPoint, SCENE_TOOLS } from "./access-point-rules.js";
+import { jackInCheck, linkedArchitectureId, canSeeAccessPoint, SCENE_TOOLS } from "./access-point-rules.js";
 import { authority, REQUEST_TIMEOUT } from "./socket-service.js";
 import { canRun, canView, getVisibleSessionStateForUser } from "./permission-service.js";
 import { neighbors } from "../graph/graph-layout.js";
@@ -63,13 +63,7 @@ export class SessionService {
     const runnerToken = await optionalDocument(runnerTokenUuid);
     const actor = runnerToken?.documentName === "Token" ? runnerToken.actor : null;
     const netrunner = actor && actor.testUserPermission(user, "OWNER") && this.adapter.qualifies(actor);
-    const refusal = jackInRefusal({
-      runner: netrunner ? footprint(runnerToken) : null,
-      accessPoint: footprint(accessPoint),
-      grid: gridOf(accessPoint),
-      reach: Number(setting("accessPointReach")) || 0,
-      runActive: !!this.session
-    });
+    const refusal = jackInCheck({ runner: netrunner ? runnerToken : null, accessPoint, reach: setting("accessPointReach"), runActive: !!this.session });
     assert(!refusal, refusal);
     return { architecture: this.store.get(architectureId), actor, runnerToken };
   }

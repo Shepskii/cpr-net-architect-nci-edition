@@ -1,4 +1,4 @@
-import { ID, requireGM, assert, setting, log, optionalDocument } from "../constants.js";
+import { ID, requireGM, assert, setting, log, optionalDocument, gridSize } from "../constants.js";
 import { planScene, runView } from "./net-scene.js";
 
 // The thin Foundry layer for NET scenes: it applies a scene plan (net-scene.js) to a real scene.
@@ -178,7 +178,6 @@ function sceneNodes(scene) {
   }
   return nodes;
 }
-const gridSize = scene => scene.grid?.size ?? scene.dimensions?.size ?? 100;
 const runnerTokens = scene => [...(scene.tokens ?? [])].filter(t => t.flags?.[ID]?.runnerId);
 /** Update options for the token moves the scene makes itself, so they aren't taken for a drag. */
 const FOLLOW = { [ID]: { follow: true } };

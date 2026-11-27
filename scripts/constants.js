@@ -30,6 +30,8 @@ export const uid = () => {
   const hex = Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
   return `${hex.slice(0,8)}-${hex.slice(8,12)}-${hex.slice(12,16)}-${hex.slice(16,20)}-${hex.slice(20)}`;
 };
+/** A scene's grid size in pixels per square, or Foundry's default 100. */
+export const gridSize = scene => scene?.grid?.size ?? scene?.dimensions?.size ?? 100;
 export const setting = key => game.settings.get(ID, key);
 export const moduleActive = id => !!game.modules?.get(id)?.active;
 export const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, c => ({

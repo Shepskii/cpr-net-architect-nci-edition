@@ -1,5 +1,5 @@
 /** Jack-in rules for access points. Pure: no Foundry globals, so tickets reusing them (e.g. hidden access points) share one source. */
-import { ID } from "../constants.js";
+import { ID, gridSize } from "../constants.js";
 
 /**
  * Distance in scene units between two tokens on the same scene, counted the Cyberpunk RED way:
@@ -40,13 +40,32 @@ export const linkedArchitectureId = token => (token?.getFlag ? token.getFlag(ID,
 
 /** A token document's place for the checks: its scene, and position and size in pixels. */
 export function footprint(token) {
-  const size = token.parent?.grid?.size ?? 100;
+  const size = gridSize(token.parent);
   return { sceneId: token.parent?.id ?? null, x: token.x, y: token.y, width: token.width * size, height: token.height * size };
 }
 
 /** A token document's scene grid, as the checks need it. */
 export function gridOf(token) {
-  return { size: token.parent?.grid?.size ?? 100, distance: token.parent?.grid?.distance ?? 1 };
+  return { size: gridSize(token.parent), distance: token.parent?.grid?.distance ?? 1 };
+}
+
+/**
+ * Why a Netrunner may not jack in at an access point, from the token documents themselves: the one call both
+ * the player's client and the authority make.
+ * @param {object} input
+ * @param {object|null} input.runner the selected Netrunner's token document, or null when there's none
+ * @param {object} input.accessPoint the access point's token document
+ * @param {*} input.reach the Access point reach setting, in scene units
+ * @param {boolean} input.runActive whether a NETRUN is already going
+ */
+export function jackInCheck({ runner, accessPoint, reach, runActive }) {
+  return jackInRefusal({
+    runner: runner ? footprint(runner) : null,
+    accessPoint: footprint(accessPoint),
+    grid: gridOf(accessPoint),
+    reach: Number(reach) || 0,
+    runActive
+  });
 }
 
 /** Pneuma's Scene Tools, which reveals hidden access points to chosen players. Optional: only its flags are read. */
