@@ -167,18 +167,20 @@ export const chosenBackground = value => value === KEEP_BACKGROUND ? undefined :
  */
 export function runView(view, nodes) {
   const a = view.architecture;
-  const records = view.runners ? Object.values(view.runners) : [view];
-  const active = records.filter(r => r.status === "active");
+  // The view in one shape. `records`: the runners this view holds in full, by user id (every runner in the GM's
+  // view, the player's own record in theirs). `standing`: each runner whose place this view may show (a player's
+  // view lists the other runners only as playerRunners, placed where that player can see them).
+  const gm = !!view.runners;
+  const records = view.runners ?? { [view.runner?.userId]: view };
+  const standing = !gm && view.playerRunners
+    ? view.playerRunners.map(r => ({ runnerId: r.userId, status: r.status, nodeId: r.nodeId }))
+    : Object.values(records).map(r => ({ runnerId: r.runner.userId, status: r.status, nodeId: r.currentNodeId }));
   // Found by any runner, plus always-visible nodes while someone is jacked in (as the window shows them).
-  const found = new Set(records.flatMap(r => r.discoveredNodeIds ?? []));
-  if (active.length) for (const n of a.nodes) if (n.alwaysVisible || n.remote) found.add(n.id);
+  const found = new Set(Object.values(records).flatMap(r => r.discoveredNodeIds ?? []));
+  if (Object.values(records).some(r => r.status === "active")) for (const n of a.nodes) if (n.alwaysVisible || n.remote) found.add(n.id);
   const shown = id => found.has(id);
   const entries = new Map(nodes.map(n => [n.nodeId, n]));
-  // A player's view lists the other runners only as playerRunners, placed where that player can see them.
-  const standing = view.runners ? active.map(r => ({ runnerId: r.runner.userId, nodeId: r.currentNodeId }))
-    : view.playerRunners ? view.playerRunners.filter(r => r.status === "active" && r.nodeId).map(r => ({ runnerId: r.userId, nodeId: r.nodeId }))
-    : active.map(r => ({ runnerId: r.runner.userId, nodeId: r.currentNodeId }));
-  const tokens = standing.filter(t => entries.has(t.nodeId)).map((t, _, all) => {
+  const tokens = standing.filter(t => t.status === "active" && entries.has(t.nodeId)).map(({ runnerId, nodeId }) => ({ runnerId, nodeId })).map((t, _, all) => {
     const tile = entries.get(t.nodeId);
     const here = all.filter(o => o.nodeId === t.nodeId), i = here.indexOf(t);
     // One runner stands in the middle; several stand round it, so every token stays on the tile.
@@ -187,8 +189,7 @@ export function runView(view, nodes) {
   });
   const nodeAt = point => nodes.filter(n => shown(n.nodeId) && point.x >= n.x && point.x <= n.x + n.width && point.y >= n.y && point.y <= n.y + n.height).at(-1)?.nodeId ?? null;
   // Whose token this view may move: the GM any jacked-in runner, a player only their own.
-  const mover = runnerId => view.runners ? (view.role === "gm" && view.runners[runnerId]?.status === "active" ? view.runners[runnerId] : null)
-    : view.role === "runner" && view.runner.userId === runnerId && view.status === "active" ? view : null;
+  const mover = runnerId => view.role === (gm ? "gm" : "runner") && records[runnerId]?.status === "active" ? records[runnerId] : null;
   // MOVE HERE's rule. A player's view leaves out autoResolve and requireApproval, so there the authority decides.
   const open = node => {
     const c = node.challenge ?? {};
@@ -203,7 +204,7 @@ export function runView(view, nodes) {
     tokens,
     /** Whether this view's user belongs on the scene: a jacked-in runner, or an observer while anyone is jacked in. */
     onScene: view.role === "runner" ? view.status === "active"
-      : view.role === "observer" && (view.playerRunners ?? [view]).some(r => r.status === "active"),
+      : view.role === "observer" && standing.some(r => r.status === "active"),
     /** The shown node under a scene point, or null. */
     nodeAt,
     /**
