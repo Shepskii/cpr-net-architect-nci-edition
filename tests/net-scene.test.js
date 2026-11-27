@@ -153,7 +153,7 @@ test("an image chosen in the editor overrides the pick, whatever its name, while
 test("a node stays a drawing when no image fits its type, or there's no art folder", () => {
   const a = architecture();
   const [, door, payroll] = a.nodes;
-  const plan = planScene(a, { tiles: art("password-notes.txt", "data.png", "my-password.png"), random: noRandom });
+  const plan = planScene(a, { tiles: art("password-notes.txt", "password_png", "data.png", "my-password.png"), random: noRandom });
   assert.deepEqual(plan.nodes.map(n => n.image), [null, null, null], "only images whose name starts with the type count");
   door.artChoice = `${ART}/password.png`;
   payroll.artPick = `${ART}/file.png`;

@@ -61,8 +61,8 @@ const BACKGROUND = "#05070b";
 const graphCentre = n => ({ x: Math.round((Number(n.x) + GRAPH_NODE.width / 2) * SCALE), y: Math.round((Number(n.y) + GRAPH_NODE.height / 2) * SCALE) });
 const roundUp = value => Math.ceil(value / GRID) * GRID;
 
-// A file's name, from a path as Foundry's file browser lists it (URL-encoded).
-const fileName = path => {
+/** A file's name, for lists and matching: the last part of a path as Foundry's file browser lists it, decoded. */
+export const fileName = path => {
   const name = String(path).split("/").pop();
   try {
     return decodeURIComponent(name);
@@ -70,7 +70,11 @@ const fileName = path => {
     return name;
   }
 };
-const IMAGE = /\.(?:apng|avif|bmp|gif|jpe?g|png|svg|tiff?|webp)$/i;
+// Foundry's own image extensions; node tests have no CONST, so they get the same list as v12 has it.
+const IMAGE_EXTENSIONS = Object.keys(globalThis.CONST?.IMAGE_FILE_EXTENSIONS ?? {
+  apng: 1, avif: 1, bmp: 1, gif: 1, jpeg: 1, jpg: 1, png: 1, svg: 1, tif: 1, tiff: 1, webp: 1
+});
+const IMAGE = new RegExp(`\\.(?:${IMAGE_EXTENSIONS.join("|")})$`, "i");
 // The art for a node type: images whose file name starts with the type.
 const matching = (files, type) => files.filter(f => IMAGE.test(fileName(f)) && fileName(f).toLowerCase().startsWith(String(type).toLowerCase()));
 

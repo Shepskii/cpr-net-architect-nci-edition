@@ -6,17 +6,8 @@ import { autoLayout } from "../graph/graph-layout.js";
 import { renderGraph } from "../graph/graph-renderer.js";
 import { GraphInteractions } from "../graph/graph-interactions.js";
 import { SCENE_FOLDER } from "../scene/net-scene-service.js";
-import { backgroundWindow, chosenBackground } from "../scene/net-scene.js";
+import { backgroundWindow, chosenBackground, fileName } from "../scene/net-scene.js";
 import { NETApplication, button as b, field, check, options, formDialog } from "./ui.js";
-// An art file's name, for lists: the last part of its path, decoded.
-const artName = path => {
-  const name = String(path).split("/").pop();
-  try {
-    return decodeURIComponent(name);
-  } catch {
-    return name;
-  }
-};
 export class ArchitectureEditor extends NETApplication {
   constructor(runtime, architecture) {
     super({
@@ -53,7 +44,7 @@ export class ArchitectureEditor extends NETApplication {
   artField(n) {
     const tiles = this.art?.tiles ?? [];
     if (!tiles.length && !n.artChoice) return `<p class="neta-muted">Tile image: set a Tile art folder in the module settings to use your own art on the NET scene.</p>`;
-    const choices = [["", "By type (picked from the folder)"], ...(n.artChoice && !tiles.includes(n.artChoice) ? [[n.artChoice, `${artName(n.artChoice)} (not in the folder)`]] : []), ...tiles.map(path => [path, artName(path)])];
+    const choices = [["", "By type (picked from the folder)"], ...(n.artChoice && !tiles.includes(n.artChoice) ? [[n.artChoice, `${fileName(n.artChoice)} (not in the folder)`]] : []), ...tiles.map(path => [path, fileName(path)])];
     return `<label>Tile image<select name="artChoice">${options(choices, n.artChoice)}</select></label>`;
   }
   sceneButtons() {
