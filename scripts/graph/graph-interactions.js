@@ -99,7 +99,28 @@ export class GraphInteractions {
         });
       }
     });
-    if (this.firstView) this.fit();
+    if (this.firstView) {
+      this.fit();
+      this.refitWhileSettling();
+    }
+  }
+  /**
+   * A window opened while the page is still laying out (a run restored at load, say) has a viewport that isn't its
+   * real size yet, so the first fit draws the map tiny. Fit again as the viewport settles, until the user pans or
+   * zooms, or for a couple of seconds.
+   */
+  refitWhileSettling(ms = 2000) {
+    if (typeof ResizeObserver === "undefined" || !this.viewport) return;
+    const observer = new ResizeObserver(() => this.fit());
+    const stop = () => {
+      observer.disconnect();
+      this.viewport?.removeEventListener("wheel", stop);
+      this.viewport?.removeEventListener("pointerdown", stop);
+    };
+    observer.observe(this.viewport);
+    this.viewport.addEventListener("wheel", stop, { once: true });
+    this.viewport.addEventListener("pointerdown", stop, { once: true });
+    setTimeout(stop, ms);
   }
   transform() {
     this.world.style.transform = `translate(${this.view.x}px,${this.view.y}px) scale(${this.view.scale})`;
