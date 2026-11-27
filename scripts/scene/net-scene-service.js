@@ -188,6 +188,8 @@ export class NetSceneRun {
     this.runtime = runtime;
     this.queue = Promise.resolve();
     this.latest = undefined;
+    /** Authority only: the id of the scene the run is on, or null. */
+    this.sceneId = null;
     /** This client's trip to the scene: where its user came from, and whether they're there now. */
     this.trip = null;
   }
