@@ -7,6 +7,7 @@ import { neighbors } from "../graph/graph-layout.js";
 import { NetCombatService } from "./net-combat-service.js";
 import { NetParticipantService } from "./net-participant-service.js";
 import { runEvents, fireRunHooks } from "./run-hooks.js";
+import { eventCard } from "./chat-look.js";
 /** How long the GM's jack-in approval stays open, in ms: it closes as declined before the player's request times out. */
 export const APPROVAL_TIMEOUT = REQUEST_TIMEOUT - 20000;
 const add = (array, id) => {
@@ -93,6 +94,7 @@ export class SessionService {
       timer = setTimeout(() => resolve(null), this.approvalTimeout);
     });
     const answer = foundry.applications.api.DialogV2.confirm({
+      classes: ["neta-dialog"],
       id,
       window: { title: "NET Architect: Jack in" },
       content: `<p><strong>${escapeHTML(user.name)}</strong> wants to jack in <strong>${escapeHTML(actor.name)}</strong> to <strong>${escapeHTML(architecture.name)}</strong>.</p>`,
@@ -312,8 +314,9 @@ export class SessionService {
     });
     if (s.log.length > 500) s.log.shift();
     if (["all", "events"].includes(setting("chatLevel"))) await ChatMessage.create({
-      content: `<p>NET Architect // ${text}</p>`,
-      whisper: game.users.filter(u => canView(s, u)).map(u => u.id)
+      content: eventCard(text, success),
+      whisper: game.users.filter(u => canView(s, u)).map(u => u.id),
+      flags: { [ID]: { event: true } }
     });
   }
   async handle(user, req) {
@@ -597,6 +600,7 @@ export class SessionService {
         if (c.requireApproval && !gm && !completedResult) {
           assert(await Dialog.confirm({
             title: "Approve NET attempt",
+            options: { classes: ["neta-dialog"] },
             content: "<p>Allow the Netrunner to attempt the selected node?</p>"
           }), "GM declined this attempt.");
         }

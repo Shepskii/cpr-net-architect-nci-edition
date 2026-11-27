@@ -187,6 +187,7 @@ export async function linkArchitecture(runtime, token) {
   const options = (current && !known ? `<option value="${escapeHTML(current)}" selected>(deleted architecture)</option>` : "")
     + architectures.map(a => `<option value="${escapeHTML(a.id)}"${a.id === current ? " selected" : ""}>${escapeHTML(a.name)}</option>`).join("");
   const result = await foundry.applications.api.DialogV2.wait({
+    classes: ["neta-dialog"],
     window: { title: `Access point: ${token.name}` },
     content: `<div class="form-group"><label>Architecture</label><div class="form-fields"><select name="architectureId">${options}</select></div></div>`
       + `<p class="hint">A player with their Netrunner selected right-clicks this token and chooses Jack in.</p>`,

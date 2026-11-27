@@ -47,10 +47,6 @@ export function registerSettings({ copyFromUpstream } = {}) {
     restricted: true
   });
   const fields = {
-    defaultTheme: ["world", String, "red", {
-      red: "Cyberpunk RED",
-      "2077": "Neon 2077"
-    }],
     allowObservers: ["world", Boolean, true],
     promptObservers: ["world", Boolean, true],
     generatorOptions: ["world", String, '{"count":8,"branches":true,"weights":{"password":2,"blackice":2,"control":2,"file":2,"data":1}}'],

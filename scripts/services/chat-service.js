@@ -1,4 +1,5 @@
 import { ID, uid, assert, log } from "../constants.js";
+import { privateRollCard } from "./chat-look.js";
 
 /** Native Foundry whispers are used for presentation, never as the security boundary.
  * The public ChatMessage contains only an opaque ID and a neutral placeholder.
@@ -48,7 +49,7 @@ export class ChatService {
       speaker: {
         alias: "NET Architect"
       },
-      content: '<p class="neta-private-roll">NET Architect // Private CPR Roll</p>',
+      content: privateRollCard(),
       whisper: card.recipients,
       flags: {
         [ID]: {
@@ -80,6 +81,8 @@ export class ChatService {
   }
   mount(container, html) {
     container.innerHTML = html;
+    // The CPR card keeps its own markup; this marks it as the fork's for the chat look (chat-look.js).
+    container.classList.add("neta-chat-roll");
     this.adapter.bindNativeChat($(container)).catch(log.error);
   }
 }

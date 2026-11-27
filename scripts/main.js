@@ -1,4 +1,4 @@
-import { ID, UPSTREAM_ID, setting, requireGM, log } from "./constants.js";
+import { ID, UPSTREAM_ID, requireGM, log } from "./constants.js";
 import { registerSettings } from "./settings.js";
 import { ArchitectureService } from "./services/architecture-service.js";
 import { CPRSystemAdapter } from "./services/cpr-system-adapter.js";
@@ -12,10 +12,14 @@ import { ArchitectureEditor } from "./apps/architecture-editor.js";
 import { NetrunApp } from "./apps/netrun-app.js";
 import { buildAPI } from "./api.js";
 import { registerAccessPoints } from "./apps/access-points.js";
+import { showSessionView } from "./apps/session-view.js";
+import { registerChatLook } from "./services/chat-look.js";
 let runtime;
 Hooks.once("init", () => {
   registerSettings({ copyFromUpstream: () => runtime?.copyFromUpstream ? runtime.copyFromUpstream() : ui.notifications.warn("NET Architect is still connecting.") });
   registerAccessPoints(() => runtime);
+  // Saved chat is rendered before ready, so the chat look is registered here.
+  registerChatLook();
 });
 /** Tells the GM what a copy from NET Architect brought over. */
 function reportCopy({ copied, failed }) {
@@ -79,38 +83,7 @@ Hooks.once("ready", async () => {
         log.error(error);
       }
     }
-    await runtime.socket.initialize((user, req) => runtime.sessions.request(user, req), async (state, open) => {
-      if (state && runtime.view?.id === state.id && state.revision < runtime.view.revision) return;
-      const newSession = state && runtime.view?.id !== state.id;
-      runtime.view = state;
-      if (runtime.combatApp?.rendered) runtime.combatApp.render(false, { focus: false });
-      if (newSession) {
-        runtime.locallyClosed = false;
-        runtime.runApp.selected = null;
-        runtime.runApp.graphView = null;
-      }
-      if (!state) {
-        runtime.manualOpen = false;
-        if (runtime.runApp.rendered) runtime.runApp.render(false, { focus: false });
-        return;
-      }
-      const auto = state.role === "gm" ? setting("openGM") : state.role === "runner" ? setting("openRunner") : setting("openObserver") && setting("promptObservers");
-      if (open && auto) runtime.locallyClosed = false;
-      if (!runtime.locallyClosed && (runtime.runApp.rendered || auto || runtime.manualOpen)) {
-        const renderOptions = { focus: !!runtime.manualOpen || !!newSession };
-        const position = setting("rememberPosition") ? localStorage.getItem(`${ID}.position.${game.world.id}.${game.user.id}`) : null;
-        if (position && !runtime.runApp.rendered) {
-          try {
-            const p = JSON.parse(position);
-            for (const key of ["left", "top", "width", "height"]) if (Number.isFinite(p[key])) renderOptions[key] = Math.max(0, p[key]);
-          } catch (error) {
-            log.debug("Saved window position invalid", error.message);
-          }
-        }
-        runtime.runApp.render(true, renderOptions);
-      }
-      runtime.manualOpen = false;
-    });
+    await runtime.socket.initialize((user, req) => runtime.sessions.request(user, req), (state, open) => showSessionView(runtime, state, open));
     runtime.ready = true;
     runtime.chat.initialize();
     game.modules.get(ID).api = buildAPI(runtime);

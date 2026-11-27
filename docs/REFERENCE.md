@@ -74,7 +74,7 @@ All control actions require the runner to occupy and have cleared the node. The 
 
 ## Settings
 
-World settings cover theme, access point reach and GM approval of jack in, observer permission/prompting, generator defaults, chat level (All/Rolls Only/Important Events/None), GM/runner auto-open, Jack Out confirmation, completed logs, control automation, and debug logging. Client settings cover sound, effects, reduced motion, intensity, UI scale, observer auto-open, and remembered window position. Explicit Rejoin works even when auto-open is disabled. Themes use CSS custom properties and original CSS with no proprietary assets.
+World settings cover access point reach and GM approval of jack in, observer permission/prompting, generator defaults, chat level (All/Rolls Only/Important Events/None), GM/runner auto-open, Jack Out confirmation, completed logs, control automation, and debug logging. Client settings cover sound, effects, reduced motion, intensity, UI scale, observer auto-open, and remembered window position. Explicit Rejoin works even when auto-open is disabled. The look uses `--neta-*` CSS custom properties with Night City Investments' colours, remapped to Pneuma's Visual Tools' variables when its skin is on; no fonts or other assets are bundled.
 
 ## API and hooks
 

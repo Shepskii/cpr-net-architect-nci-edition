@@ -10,7 +10,6 @@
       "accessPointReachHint": "How far, in scene units, a player's Netrunner may stand from an access point to jack in there. 0 means anywhere on the access point's scene.",
       "approveJackIn": "GM approves jack in",
       "approveJackInHint": "When a player jacks in at an access point, the GM approves or declines it before the NETRUN starts.",
-      "defaultTheme": "Default visual theme",
       "allowObservers": "Allow observers",
       "promptObservers": "Automatically prompt observers",
       "generatorOptions": "Default random generator options (JSON)",

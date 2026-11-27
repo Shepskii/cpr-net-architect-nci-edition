@@ -50,7 +50,6 @@ export async function randomGenerator(runtime) {
     dv: Number(f.dv),
     weights: Object.fromEntries(["password", "blackice", "control", "file", "data"].map(t => [t, Number(f[t])]))
   });
-  a.theme = setting("defaultTheme");
   await runtime.store.save(a);
   runtime.openEditor(a);
 }

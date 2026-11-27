@@ -34,8 +34,6 @@
   ],
   "styles": [
     "styles/base.css",
-    "styles/red-theme.css",
-    "styles/2077-theme.css",
     "styles/animations.css"
   ],
   "languages": [
