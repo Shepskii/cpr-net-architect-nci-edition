@@ -6,6 +6,10 @@
     "settings": {
       "httpCompatibility": "HTTP compatibility mode (less secure connection)",
       "httpCompatibilityHint": "GM opt-in for servers without HTTPS. Uses bundled encryption for NET messages, but HTTP cannot protect login traffic or prevent an interceptor from changing loaded code. HTTPS remains recommended. Save and reload every GM/player client after changing this setting.",
+      "accessPointReach": "Access point reach",
+      "accessPointReachHint": "How far, in scene units, a player's Netrunner may stand from an access point to jack in there. 0 means anywhere on the access point's scene.",
+      "approveJackIn": "GM approves jack in",
+      "approveJackInHint": "When a player jacks in at an access point, the GM approves or declines it before the NETRUN starts.",
       "defaultTheme": "Default visual theme",
       "allowObservers": "Allow observers",
       "promptObservers": "Automatically prompt observers",

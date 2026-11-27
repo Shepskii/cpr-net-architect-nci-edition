@@ -10,9 +10,11 @@ import { ArchitectureManager } from "./apps/architecture-manager.js";
 import { ArchitectureEditor } from "./apps/architecture-editor.js";
 import { NetrunApp } from "./apps/netrun-app.js";
 import { buildAPI } from "./api.js";
+import { registerAccessPoints } from "./apps/access-points.js";
 let runtime;
 Hooks.once("init", () => {
   registerSettings();
+  registerAccessPoints(() => runtime);
 });
 Hooks.once("ready", async () => {
   try {

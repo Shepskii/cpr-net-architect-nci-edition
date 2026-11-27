@@ -74,7 +74,7 @@ All control actions require the runner to occupy and have cleared the node. The 
 
 ## Settings
 
-World settings cover theme, observer permission/prompting, generator defaults, chat level (All/Rolls Only/Important Events/None), GM/runner auto-open, Jack Out confirmation, completed logs, control automation, and debug logging. Client settings cover sound, effects, reduced motion, intensity, UI scale, observer auto-open, and remembered window position. Explicit Rejoin works even when auto-open is disabled. Themes use CSS custom properties and original CSS with no proprietary assets.
+World settings cover theme, access point reach and GM approval of jack in, observer permission/prompting, generator defaults, chat level (All/Rolls Only/Important Events/None), GM/runner auto-open, Jack Out confirmation, completed logs, control automation, and debug logging. Client settings cover sound, effects, reduced motion, intensity, UI scale, observer auto-open, and remembered window position. Explicit Rejoin works even when auto-open is disabled. Themes use CSS custom properties and original CSS with no proprietary assets.
 
 ## API and hooks
 
@@ -92,7 +92,14 @@ await net.moveRunner(nodeId);                           // GM override
 await net.importArchitecture(jsonObjectOrString);        // GM; new ID, approvals cleared
 net.exportArchitecture(architectureId);                 // GM; JSON-safe object
 await net.rejoin();
+await net.jackIn(token);                                // access point token, document or uuid; caller's selected Netrunner
 ```
+
+`jackIn(token)` runs the same checks as the access point's **Jack in** icon: a selected Netrunner the caller owns, within **Access point reach** (0 means anywhere on the scene), and no NETRUN already active. With **GM approves jack in** on, the authoritative GM approves or declines first. It rejects with the reason when a check fails or the GM declines.
+
+## Access points
+
+The GM links any token to an architecture with the plug icon on its token HUD, and changes or removes the link there too. A player with their Netrunner selected right-clicks a visible access point, even one they don't own, and chooses **Jack in** (the network icon). The icon is greyed out with its reason when a check fails. The run starts for the Netrunner's actor and the player's user.
 
 Custom hooks execute on the authoritative GM and contain full state: `cprNetArchitectJackIn(session)`, `cprNetArchitectNodeRevealed(session,node)`, `cprNetArchitectControlActivated(session,node,action)`, and `cprNetArchitectJackOut(session)`. Integration modules must not forward full hook payloads to players. As with Foundry hooks generally, callbacks should not mutate supplied objects or throw.
 

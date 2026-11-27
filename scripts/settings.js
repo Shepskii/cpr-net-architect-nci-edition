@@ -10,6 +10,24 @@ export function registerSettings() {
     restricted: true,
     requiresReload: true
   });
+  game.settings.register(ID, "accessPointReach", {
+    name: "NETA.settings.accessPointReach",
+    hint: "NETA.settings.accessPointReachHint",
+    scope: "world",
+    config: true,
+    type: Number,
+    default: 2,
+    restricted: true
+  });
+  game.settings.register(ID, "approveJackIn", {
+    name: "NETA.settings.approveJackIn",
+    hint: "NETA.settings.approveJackInHint",
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: true,
+    restricted: true
+  });
   const fields = {
     defaultTheme: ["world", String, "red", {
       red: "Cyberpunk RED",

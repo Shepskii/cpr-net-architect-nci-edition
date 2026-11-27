@@ -18,6 +18,8 @@ globalThis.Application = class {
     if (options.focus ?? force) ui.activeWindow = this;
   }
 };
+class BaseToken {}
+globalThis.CONFIG = { Token: { objectClass: BaseToken } };
 globalThis.foundry = {
   utils: {
     mergeObject: (a, b) => ({
@@ -102,6 +104,8 @@ test("module initializes under v12-shaped API and publishes controls/API without
   assert.deepEqual(errors, []);
   assert.equal(warnings.filter(w => /original NET Architect is active/.test(w)).length, 1, "one notice when the original module is active too");
   assert.equal(typeof module.api.openManager, "function");
+  assert.equal(typeof module.api.jackIn, "function");
+  assert.ok(CONFIG.Token.objectClass.prototype instanceof BaseToken, "access points extend the token class in place, keeping other modules' changes");
   assert.equal(module.api.getActiveSession(), null);
   const controls = [{
     name: "token",
@@ -111,6 +115,7 @@ test("module initializes under v12-shaped API and publishes controls/API without
   assert.equal(controls[0].tools[0].name, "cpr-net-architect-nci-edition");
   assert.ok(settings.has("allowObservers"));
   assert.ok(settings.has("reducedMotion"));
+  assert.ok(settings.has("accessPointReach") && settings.has("approveJackIn"));
   globalThis.localStorage = { getItem: () => null };
   const state = { id: "focus-run", revision: 1, role: "gm", architecture: { name: "NET" } };
   await onState(state, true);
