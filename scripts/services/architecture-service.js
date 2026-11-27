@@ -1,5 +1,17 @@
 import { ID, FLAGS, UPSTREAM_ID, PACK, clone, requireGM, assert, sameData, log } from "../constants.js";
 import { validateArchitecture } from "./import-export-service.js";
+const plainObject = v => !!v && typeof v === "object" && !Array.isArray(v);
+/**
+ * The value to store over `stored` so the result is exactly `next`: `next`, plus a Foundry "-=key" deletion for every
+ * key `stored` has that `next` lacks, in plain objects at any depth (arrays replace whole, so they need none).
+ */
+export function withDeletions(stored, next) {
+  if (!plainObject(next)) return next;
+  const out = {};
+  for (const [k, v] of Object.entries(next)) out[k] = plainObject(stored?.[k]) ? withDeletions(stored[k], v) : v;
+  if (plainObject(stored)) for (const k of Object.keys(stored)) if (!(k in next) && !k.startsWith("-=")) out[`-=${k}`] = null;
+  return out;
+}
 export class ArchitectureService {
   async initialize() {
     requireGM();
@@ -70,7 +82,9 @@ export class ArchitectureService {
     if (doc) {
       doc = await this.pack.getDocument(doc.id);
       assert(doc, "Architecture storage entry is unavailable. Your editor changes are still open; try Save again.");
-      await doc.setFlag(ID, "architecture", a);
+      // setFlag merges into the stored copy, so a field this version no longer has (an earlier version's, say) would
+      // stay behind and the check below would never match: delete those explicitly.
+      await doc.setFlag(ID, "architecture", withDeletions(doc.getFlag(ID, "architecture"), a));
     } else doc = await JournalEntry.create({
       name: `Architecture ${a.id}`,
       ownership: {

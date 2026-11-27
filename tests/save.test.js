@@ -11,6 +11,16 @@ function globals() {
   globalThis.ui = { notifications: { info: text => messages.push(text), error: text => messages.push(text) } };
   return messages;
 }
+/** Foundry's update merge for a flag: plain objects merge key by key, arrays and values replace, and a "-=key" deletes. */
+function foundryMerge(target, source) {
+  const plain = v => v && typeof v === "object" && !Array.isArray(v);
+  const out = plain(target) ? structuredClone(target) : {};
+  for (const [k, v] of Object.entries(source)) {
+    if (k.startsWith("-=")) delete out[k.slice(2)];
+    else out[k] = plain(v) && plain(out[k]) ? foundryMerge(out[k], v) : plain(v) ? foundryMerge({}, v) : structuredClone(v);
+  }
+  return out;
+}
 function storage() {
   globals();
   const initial = makeArchitecture("Initial"), persisted = new Map([["journal", structuredClone(initial)]]);
@@ -19,7 +29,8 @@ function storage() {
     return { id, getFlag: () => structuredClone(persisted.get(id)), async setFlag(scope, key, a) {
       assert.equal(scope, ID); assert.equal(key, "architecture"); writes++;
       if (fail) throw Error("Connection lost");
-      if (!drop) persisted.set(id, structuredClone(a));
+      // As Foundry does: setFlag merges into what is stored, it doesn't replace it.
+      if (!drop) persisted.set(id, foundryMerge(persisted.get(id), a));
       return document(id);
     } };
   }
@@ -39,6 +50,22 @@ test("save reacquires expired compendium documents and verifies persisted edits"
   assert.equal(f.store.get(draft.id).name, draft.name);
   saved.name = "Caller mutation";
   assert.equal(f.store.get(draft.id).name, draft.name);
+});
+test("a save removes stored fields the architecture no longer has, so the stored copy matches and the save is confirmed", async () => {
+  const f = storage();
+  // Stored by an earlier version: a top-level field since renamed, and a field inside a nested object.
+  const stored = f.persisted.get("journal");
+  stored.sceneBackground = "";
+  stored.challengeDefaults = { dv: 6, retired: true };
+  f.persisted.set("journal", stored);
+  const draft = structuredClone(f.initial);
+  draft.name = "Saved after an upgrade";
+  draft.challengeDefaults = { dv: 6 };
+  const saved = await f.store.save(draft);
+  assert.equal(saved.name, draft.name);
+  const now = f.persisted.get("journal");
+  assert.equal("sceneBackground" in now, false, "the stale top-level field is gone");
+  assert.equal(now.name, draft.name);
 });
 test("unconfirmed writes fail rather than reporting success; a retry can save", async () => {
   const f = storage(), draft = { ...f.initial, name: "New name" };
