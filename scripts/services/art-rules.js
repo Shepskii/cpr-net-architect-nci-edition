@@ -21,9 +21,25 @@ export const fileName = path => {
 const IMAGE_EXTENSIONS = Object.keys(globalThis.CONST?.IMAGE_FILE_EXTENSIONS ?? {
   apng: 1, avif: 1, bmp: 1, gif: 1, jpeg: 1, jpg: 1, png: 1, svg: 1, tif: 1, tiff: 1, webp: 1
 });
-const IMAGE = new RegExp(`\\.(?:${IMAGE_EXTENSIONS.join("|")})$`, "i");
-// The art for a node type: images whose file name starts with the type.
-const matching = (files, type) => files.filter(f => IMAGE.test(fileName(f)) && fileName(f).toLowerCase().startsWith(String(type).toLowerCase()));
+// Animated tiles too, such as the Cyberpunk RED system's own NET art (systems/cyberpunk-red-core/tiles/netarch/WebM).
+const VIDEO_EXTENSIONS = Object.keys(globalThis.CONST?.VIDEO_FILE_EXTENSIONS ?? { m4v: 1, mp4: 1, ogv: 1, ogg: 1, webm: 1 });
+const extensionTest = list => new RegExp(`\\.(?:${list.join("|")})$`, "i");
+const TILE = extensionTest([...IMAGE_EXTENSIONS, ...VIDEO_EXTENSIONS]);
+const VIDEO = extensionTest(VIDEO_EXTENSIONS);
+/** Whether a tile is a video, to be played muted and looping rather than shown as an image. */
+export const isVideo = path => VIDEO.test(fileName(path));
+// Other names a node type's art may go by: the Cyberpunk RED system calls the entry point "Root".
+const ALIASES = { access: ["root"] };
+const startsWith = (f, name) => fileName(f).toLowerCase().startsWith(String(name).toLowerCase());
+// The art for a node type: tiles whose file name starts with the type, else with one of its other names.
+function matching(files, type) {
+  const tiles = files.filter(f => TILE.test(fileName(f)));
+  for (const name of [type, ...(ALIASES[type] ?? [])]) {
+    const found = tiles.filter(f => startsWith(f, name));
+    if (found.length) return found;
+  }
+  return [];
+}
 
 // A node's image, and the pick to store on it when a new one was made.
 function nodeArt(node, tiles, random) {

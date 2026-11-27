@@ -208,3 +208,29 @@ test("the editor's image lists: the first entry, then the folder's images by nam
   assert.deepEqual(artChoices(files, `${ART}/gone.webp`, "By type").slice(0, 2), [["", "By type"], [`${ART}/gone.webp`, "gone.webp (not in the folder)"]]);
   assert.equal(artChoices(files, `${ART}/grid.webp`, "None").length, 3, "a choice in the folder is listed once");
 });
+
+test("animated tiles: a .webm or .mp4 whose name starts with the type is a node's art, like an image", () => {
+  const a = architecture();
+  const [, door, payroll] = a.nodes;
+  const dressed = dress(a, { tiles: art("Password.webm", "File.mp4", "notes.txt"), random: noRandom });
+  assert.equal(artOf(dressed, door.id), `${ART}/Password.webm`);
+  assert.equal(artOf(dressed, payroll.id), `${ART}/File.mp4`);
+});
+
+test("an access node also takes art named for the Cyberpunk RED system's Root, when it has none of its own", () => {
+  const a = architecture();
+  const entry = a.nodes[0];
+  assert.equal(artOf(dress(a, { tiles: art("Root.webp"), random: noRandom }), entry.id), `${ART}/Root.webp`);
+  const own = architecture();
+  assert.equal(artOf(dress(own, { tiles: art("Root.webp", "access.png"), random: noRandom }), own.nodes[0].id), `${ART}/access.png`, "its own art comes first");
+  const other = architecture();
+  assert.equal(artOf(dress(other, { tiles: art("Root.webp"), random: noRandom }), other.nodes[1].id), "", "only the access node");
+});
+
+test("a video tile plays muted and looping in its card", () => {
+  const a = architecture();
+  const door = a.nodes[1];
+  const drawn = card(renderGraph(dress(a, { tiles: art("Password.webm") }).architecture), door.id);
+  assert.match(drawn, new RegExp(`<video class="neta-node-art" src="${ART}/Password.webm" autoplay loop muted playsinline disablepictureinpicture aria-hidden="true"></video>`));
+  assert.ok(!drawn.includes("<img class=\"neta-node-art\""));
+});

@@ -11,12 +11,16 @@ export const ART_FOLDERS = { tiles: "tileArtFolder", backgrounds: "backgroundFol
 // v13 moves FilePicker under foundry.applications.apps; v12 has only the global.
 const filePicker = () => globalThis.foundry?.applications?.apps?.FilePicker?.implementation ?? FilePicker;
 
-/** The image files in one of the art folders, or none when the setting is empty or the folder can't be read. */
-async function listImages(key) {
+/**
+ * The image files in one of the art folders (and videos, with `videos`), or none when the setting is empty or the
+ * folder can't be read.
+ */
+async function listImages(key, { videos = false } = {}) {
   const folder = String(setting(key) ?? "").trim();
   if (!folder) return [];
   try {
-    const extensions = Object.keys(CONST.IMAGE_FILE_EXTENSIONS).map(x => `.${x}`);
+    const types = { ...CONST.IMAGE_FILE_EXTENSIONS, ...(videos ? CONST.VIDEO_FILE_EXTENSIONS : {}) };
+    const extensions = Object.keys(types).map(x => `.${x}`);
     const { files } = await filePicker().browse("data", folder, { extensions });
     // Filtered here as well: the extensions option is only a hint to some file sources.
     return (files ?? []).filter(f => extensions.some(x => String(f).toLowerCase().endsWith(x)));
@@ -36,7 +40,8 @@ export class ArtService {
    * @returns {Promise<{tiles: string[], backgrounds: string[]}>}
    */
   async files() {
-    const [tiles, backgrounds] = await Promise.all([listImages(ART_FOLDERS.tiles), listImages(ART_FOLDERS.backgrounds)]);
+    // Tiles may be animated (the Cyberpunk RED system's own NET art is WebM); backgrounds are images.
+    const [tiles, backgrounds] = await Promise.all([listImages(ART_FOLDERS.tiles, { videos: true }), listImages(ART_FOLDERS.backgrounds)]);
     return { tiles, backgrounds };
   }
   /**

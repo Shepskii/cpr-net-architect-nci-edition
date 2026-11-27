@@ -8,6 +8,7 @@ This edition can dress the NET map with your art. It ships none. NET runs stay i
 
 - **Two optional world settings**, each chosen with Foundry's folder picker: **Tile art folder** and **Scene backgrounds folder**. Left empty, the map keeps its plain look.
 - **Node images:** an image in the tile art folder matches a node type by the start of its file name, for example `password.webp` or `blackice-2.png`. It fills the node's card, and the node's type, name and status sit over it on a dark band. With several images for one type, each node gets one at random the first time it's drawn, and keeps it. In the editor's node settings, **Node image** lets you choose any image from the folder for that node instead. A node with no matching image looks as it always has.
+- **Animated tiles and the system's own art:** tiles can be videos as well as images (`.webm`, `.mp4`), played muted and looping. The Cyberpunk RED system ships NET tiles you can point the folder at: `systems/cyberpunk-red-core/tiles/netarch/WebM` (animated) or `.../WebP`. Its "Root" tile is used for access nodes, and Password, File, ControlNode, BlackIce and Demon match those types.
 - **Background:** in the editor, **Name / Theme / Background** offers the backgrounds folder's images, plus **None**. The background shows behind the map in the editor and in the Live NETRUN window, for the GM, runners and observers.
 - **Undiscovered nodes show no art.** They keep the UNKNOWN look, and a player's client isn't sent the image of a node they haven't found.
 

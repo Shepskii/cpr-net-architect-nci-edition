@@ -95,3 +95,11 @@ test("a run starts on the dressed architecture: any node still without a pick ge
   assert.ok(shown.every(p => p.startsWith(`${TILES}/password-`)), "the session copy carries the art");
   assert.deepEqual(w.saved().nodes.slice(1).map(n => n.artPick), shown, "and the picks are stored on the architecture");
 });
+
+test("the tile art folder lists videos as well as images; the backgrounds folder images only", async () => {
+  const w = world({ files: { [TILES]: ["Password.webm", "File.webp", "clip.mp4", "notes.txt"], [BACKGROUNDS]: ["rain.jpg", "loop.webm"] } });
+  globalThis.CONST.VIDEO_FILE_EXTENSIONS = { webm: "video/webm", mp4: "video/mp4" };
+  const files = await w.art.files();
+  assert.deepEqual(files.tiles, [`${TILES}/Password.webm`, `${TILES}/File.webp`, `${TILES}/clip.mp4`]);
+  assert.deepEqual(files.backgrounds, [`${BACKGROUNDS}/rain.jpg`]);
+});
