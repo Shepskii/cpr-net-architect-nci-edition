@@ -103,6 +103,7 @@ test("module initializes under v12-shaped API and publishes controls/API without
   assert.equal(warnings.filter(w => /original NET Architect is active/.test(w)).length, 1, "one notice when the original module is active too");
   assert.equal(typeof module.api.openManager, "function");
   assert.equal(module.api.getActiveSession(), null);
+  await assert.rejects(module.api.addRunItem("node", "Item.x", { visible: true }), /No active NETRUN/);
   const controls = [{
     name: "token",
     tools: []
