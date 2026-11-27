@@ -29,8 +29,13 @@
 /* The GM's art on the map (art-rules.js). Nodes without art, and maps without a background, keep the plain look. */
 .neta-map-background{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.6;pointer-events:none;user-select:none}
 .neta-map-background ~ .neta-map-hint{background:#05070bcc;padding:2px 6px;color:#c3cddc}
-.neta-shell .neta-node.has-art{justify-content:flex-end;gap:0;padding:0;background:#05070b}
-.neta-node-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;user-select:none}
-.neta-node-band{position:relative;display:flex;flex-direction:column;gap:4px;padding:7px 12px 8px;background:linear-gradient(#05070bc4,#05070bf2);border-top:1px solid var(--node-color,var(--neta-accent));color:var(--neta-text)}
-.neta-shell .neta-node.has-art.current .neta-node-band{background:linear-gradient(#12352fd0,#0b211df5);border-top-color:#63fbb8}
+/* A node with art: the whole square tile on the left (tiles such as the Cyberpunk RED system's are square, with
+   their own label), and the node's type, name and status beside it. The card keeps its size, so the map doesn't move. */
+.neta-shell .neta-node.has-art{--art-size:110px;justify-content:center;gap:0;padding:0;background:#05070b}
+.neta-node-art{position:absolute;left:0;top:0;width:var(--art-size,110px);height:100%;object-fit:cover;border-right:1px solid var(--node-color,var(--neta-accent));pointer-events:none;user-select:none}
+.neta-node-band{position:relative;display:flex;flex-direction:column;justify-content:center;gap:4px;height:100%;margin-left:var(--art-size,110px);padding:6px 7px;background:linear-gradient(90deg,#0b0f16,#05070b);color:var(--neta-text);min-width:0}
+.neta-node-band strong{font-size:11px;line-height:1.2;white-space:normal;max-width:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:break-word}
+.neta-node-band .neta-node-type{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:8px;letter-spacing:1px}
+.neta-node-band .neta-node-meta{font-size:8px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.neta-shell .neta-node.has-art.current .neta-node-band{background:linear-gradient(90deg,#12352f,#0b211d)}
 .neta-map-background ~ .neta-world .neta-node.unknown{background-color:#0b0f16eb}
