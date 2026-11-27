@@ -22,14 +22,15 @@ export function tokenDistance(a, b, { size, distance }) {
  * @param {{sceneId:string,x:number,y:number,width:number,height:number}|null} input.runner the selected Netrunner's token (pixels), or null
  * @param {{sceneId:string,x:number,y:number,width:number,height:number}} input.accessPoint the access point's token (pixels)
  * @param {{size:number,distance:number}} input.grid the scene's grid: pixels per square and scene units per square
- * @param {number} input.reach scene units; 0 means anywhere on the scene
+ * @param {number} input.reach scene units; 0 means anywhere on the scene, and a negative reach counts as 0 units, not anywhere
  * @param {boolean} input.runActive whether a NETRUN is already going
  */
 export function jackInRefusal({ runner, accessPoint, grid, reach, runActive }) {
   if (!runner) return "Select your Netrunner token first, then right-click the access point.";
   if (runner.sceneId !== accessPoint.sceneId) return "Your Netrunner must be on the same scene as the access point.";
+  const limit = Math.max(0, reach);
   // A hair of tolerance so a float from scaled grids never refuses a neighbour.
-  if (reach > 0 && tokenDistance(runner, accessPoint, grid) > reach + 1e-6) return `Your Netrunner must be within ${reach} units of the access point.`;
+  if (reach !== 0 && tokenDistance(runner, accessPoint, grid) > limit + 1e-6) return `Your Netrunner must be within ${limit} units of the access point.`;
   if (runActive) return "A NETRUN is already active. Wait for it to end, or ask the GM to add you to it.";
   return null;
 }

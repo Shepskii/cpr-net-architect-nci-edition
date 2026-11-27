@@ -28,6 +28,13 @@ test("Reach 0 means anywhere on the scene, but never another scene", () => {
   assert.match(check(at(100, 0, { sceneId: "elsewhere" }), 2), /same scene/);
 });
 
+test("A negative reach is not anywhere: it is clamped to 0 squares, so only standing on the access point counts", () => {
+  const check = runner => jackInRefusal({ runner, accessPoint: at(0, 0), grid, reach: -2, runActive: false });
+  assert.match(check(at(5000, 3000)), /within 0 units/);
+  assert.match(check(at(100, 0)), /within 0 units/, "not even the next square");
+  assert.equal(check(at(0, 0)), null, "standing on the access point");
+});
+
 test("Jack in is refused while a NETRUN is already active, and each check gives its own reason in order", () => {
   const input = { runner: at(100, 0), accessPoint: at(0, 0), grid, reach: 2, runActive: true };
   assert.match(jackInRefusal(input), /already active/);
