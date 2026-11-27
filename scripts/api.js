@@ -1,5 +1,6 @@
 import { clone, requireGM } from "./constants.js";
 import { importedArchitecture } from "./services/import-export-service.js";
+import { jackIn } from "./apps/access-points.js";
 export function buildAPI(runtime) {
   return Object.freeze({
     openManager: () => runtime.openManager(),
@@ -30,6 +31,8 @@ export function buildAPI(runtime) {
       requireGM();
       return runtime.store.get(id);
     },
-    rejoin: () => runtime.rejoin()
+    rejoin: () => runtime.rejoin(),
+    /** Jack in at an access point token (placeable, document or uuid) with the user's selected Netrunner. */
+    jackIn: token => jackIn(runtime, token)
   });
 }
