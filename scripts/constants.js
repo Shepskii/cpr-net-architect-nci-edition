@@ -2,6 +2,17 @@ export const ID = "cpr-net-architect-nci-edition";
 /** The original module this one is forked from: read only, for taking over its data and importing its JSON. */
 export const UPSTREAM_ID = "cpr-net-architect";
 export const PACK = `world.${ID}`;
+/**
+ * The flag keys this module sets on world documents, under its ID: a scene or item's architecture, a token's
+ * access point link, the run on a NET scene, and the node, line and runner its tiles, drawings and tokens stand for.
+ */
+export const FLAGS = Object.freeze({
+  architectureId: "architectureId",
+  sessionId: "sessionId",
+  nodeId: "nodeId",
+  edgeId: "edgeId",
+  runnerId: "runnerId"
+});
 export const VERSION = 1;
 export const TYPES = ["access", "password", "file", "control", "blackice", "demon", "data", "objective", "custom"];
 export const ABILITIES = ["scanner", "backdoor", "cloak", "control", "eyedee", "pathfinder", "slide", "virus", "zap", "speed", "defense"];

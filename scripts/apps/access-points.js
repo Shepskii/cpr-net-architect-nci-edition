@@ -1,4 +1,4 @@
-import { ID, assert, escapeHTML, log, moduleActive, setting } from "../constants.js";
+import { ID, FLAGS, assert, escapeHTML, log, moduleActive, setting } from "../constants.js";
 import { jackInCheck, linkedArchitectureId, canSeeAccessPoint, revealedAccessPointAt, SCENE_TOOLS } from "../services/access-point-rules.js";
 
 /** Access points: a token linked to an architecture, where a player jacks in with their selected Netrunner. */
@@ -197,8 +197,8 @@ export async function linkArchitecture(runtime, token) {
   if (typeof result?.architectureId !== "string") return;
   const choice = result.architectureId;
   if (choice === current) return;
-  if (choice) await token.document.setFlag(ID, "architectureId", choice);
-  else await token.document.unsetFlag(ID, "architectureId");
+  if (choice) await token.document.setFlag(ID, FLAGS.architectureId, choice);
+  else await token.document.unsetFlag(ID, FLAGS.architectureId);
   const name = architectures.find(a => a.id === choice)?.name;
   ui.notifications.info(choice ? `${token.name} is now an access point to ${name}.` : `${token.name} is no longer an access point.`);
   if (canvas.tokens.hud.object === token) canvas.tokens.hud.render();

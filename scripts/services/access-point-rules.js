@@ -1,5 +1,5 @@
 /** Jack-in rules for access points. Pure: no Foundry globals, so tickets reusing them (e.g. hidden access points) share one source. */
-import { ID, gridSize } from "../constants.js";
+import { ID, FLAGS, gridSize } from "../constants.js";
 
 /**
  * Distance in scene units between two tokens on the same scene, counted the Cyberpunk RED way:
@@ -36,7 +36,7 @@ export function jackInRefusal({ runner, accessPoint, grid, reach, runActive }) {
 }
 
 /** The architecture id a token (a document, or its data) is linked to as an access point, or null. */
-export const linkedArchitectureId = token => (token?.getFlag ? token.getFlag(ID, "architectureId") : token?.flags?.[ID]?.architectureId) || null;
+export const linkedArchitectureId = token => (token?.getFlag ? token.getFlag(ID, FLAGS.architectureId) : token?.flags?.[ID]?.[FLAGS.architectureId]) || null;
 
 /** A token document's place for the checks: its scene, and position and size in pixels. */
 export function footprint(token) {

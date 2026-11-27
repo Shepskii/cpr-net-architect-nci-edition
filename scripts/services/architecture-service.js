@@ -1,4 +1,4 @@
-import { ID, UPSTREAM_ID, PACK, clone, requireGM, assert, sameData } from "../constants.js";
+import { ID, FLAGS, UPSTREAM_ID, PACK, clone, requireGM, assert, sameData } from "../constants.js";
 import { validateArchitecture } from "./import-export-service.js";
 export class ArchitectureService {
   async initialize() {
@@ -49,7 +49,7 @@ export class ArchitectureService {
    */
   linkedArchitecture(item) {
     // NET Architect's flag is read raw, because getFlag throws while that module is disabled.
-    const id = item.getFlag(ID, "architectureId") ?? item.flags?.[UPSTREAM_ID]?.architectureId;
+    const id = item.getFlag(ID, FLAGS.architectureId) ?? item.flags?.[UPSTREAM_ID]?.[FLAGS.architectureId];
     return id ? this.get(id) : null;
   }
   save(data) {
