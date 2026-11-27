@@ -1,4 +1,6 @@
-# NET Architect
+# NET Architect (NCI Edition)
+
+A fork of [NET Architect](https://github.com/SleepingM4n/cpr-net-architect) 0.6.1 by NET Architect contributors (MIT), for use with Night City Investments. It installs alongside the original under its own id, `cpr-net-architect-nci-edition`, with its own settings, flags, socket and private pack. Everything below is the original module's documentation unless it says otherwise; the full README for this edition comes with v1.0.0.
 
 **New in 0.6.1:** Jack Out removes the player from the runner roster and frees their slot. They become a read-only observer until the GM adds them again. See the [Jack Out guide](docs/LOCAL-TEST-0.6.1.md).
 
@@ -10,7 +12,7 @@
 
 Interactive **Cyberpunk RED NET Architectures** for **Foundry VTT 12.343** and **Cyberpunk RED – CORE v0.92.4**. Explore a branching network in a synchronized popup while the Netrunner's physical Token stays on the tactical Scene.
 
-[Download the latest release](https://github.com/SleepingM4n/cpr-net-architect/releases/latest) · [Simple manual](docs/QUICK-START.md) · [Detailed reference](docs/REFERENCE.md) · [Report an issue](https://github.com/SleepingM4n/cpr-net-architect/issues)
+[Download the latest release](https://github.com/Shepskii/cpr-net-architect-nci-edition/releases/latest) · [Simple manual](docs/QUICK-START.md) · [Detailed reference](docs/REFERENCE.md) · [Report an issue](https://github.com/Shepskii/cpr-net-architect-nci-edition/issues)
 
 ## What it does
 
@@ -38,10 +40,10 @@ https://github.com/user-attachments/assets/fb701afc-f862-4879-9e79-399366e65a26
 In Foundry Setup, open **Add-on Modules → Install Module**, paste this manifest URL, and install:
 
 ```text
-https://github.com/SleepingM4n/cpr-net-architect/releases/latest/download/module.json
+https://github.com/Shepskii/cpr-net-architect-nci-edition/releases/latest/download/module.json
 ```
 
-Enable **NET Architect** in your CPR world's **Manage Modules**, then reload every client. On a hosting service, use its custom manifest installer; alternatively extract the release ZIP so the final path is `Data/modules/cpr-net-architect/module.json`. Connect through HTTPS, or explicitly enable the optional HTTP compatibility mode below.
+Enable **NET Architect (NCI Edition)** in your CPR world's **Manage Modules**, then reload every client. On a hosting service, use its custom manifest installer; alternatively extract the release ZIP so the final path is `Data/modules/cpr-net-architect-nci-edition/module.json`. Connect through HTTPS, or explicitly enable the optional HTTP compatibility mode below.
 
 ## Before playing: configure NET points
 

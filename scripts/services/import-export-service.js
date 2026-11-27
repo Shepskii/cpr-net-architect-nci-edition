@@ -1,4 +1,4 @@
-import { ID, VERSION, ABILITIES, CONTROL_TYPES, uid, clone, assert } from "../constants.js";
+import { ID, UPSTREAM_ID, VERSION, ABILITIES, CONTROL_TYPES, uid, clone, assert } from "../constants.js";
 import { normalizeIceConfig } from "./net-combat-service.js";
 
 // Allowlist normalization is intentional: imported executable fields, prototype keys,
@@ -59,7 +59,7 @@ export function makeArchitecture(name = "Night City Datafort", theme = "red") {
 }
 export function validateArchitecture(input) {
   const data = typeof input === "string" ? JSON.parse(input) : input;
-  assert(data && typeof data === "object" && data.module === ID, "Not a NET Architect JSON file (module identifier missing).");
+  assert(data && typeof data === "object" && (data.module === ID || data.module === UPSTREAM_ID), "Not a NET Architect JSON file (module identifier missing).");
   assert(data.schemaVersion === VERSION, `Unsupported schema version ${data.schemaVersion}. Supported: ${VERSION}.`);
   assert(validId(data.id), "Architecture ID is invalid.");
   assert(Array.isArray(data.nodes) && data.nodes.length > 0 && data.nodes.length <= 200, "Architecture must contain 1–200 nodes.");

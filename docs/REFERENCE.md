@@ -6,12 +6,12 @@ An independent Foundry VTT module for interactive Cyberpunk RED NET Architecture
 
 ## Install on your hosting service
 
-1. Download `cpr-net-architect-0.2.1.zip` and extract it. It contains one top-level folder, `cpr-net-architect`.
-2. In your host's file manager or supported custom-module uploader, place that folder under the server's **`Data/modules/`** directory. The final manifest path must be **`Data/modules/cpr-net-architect/module.json`**, without an extra nested folder. The host determines the absolute server path.
+1. Download the release `module.zip` and extract it. It contains one top-level folder, `cpr-net-architect-nci-edition`.
+2. In your host's file manager or supported custom-module uploader, place that folder under the server's **`Data/modules/`** directory. The final manifest path must be **`Data/modules/cpr-net-architect-nci-edition/module.json`**, without an extra nested folder. The host determines the absolute server path.
 3. Restart Foundry from the hosting dashboard if required for module discovery.
 4. Open a world using CPR v0.92.4. In **Game Settings → Manage Modules**, enable **NET Architect**, save, and reload all clients.
 5. Connect through **HTTPS** by default. HTTP is supported with the GM-enabled compatibility toggle; see the simple manual.
-6. As GM, open the **Token scene controls → network icon (NET Architect)**. There is also a launcher in the Settings sidebar. A macro can run `game.modules.get("cpr-net-architect").api.openManager()`.
+6. As GM, open the **Token scene controls → network icon (NET Architect)**. There is also a launcher in the Settings sidebar. A macro can run `game.modules.get("cpr-net-architect-nci-edition").api.openManager()`.
 
 If the host only accepts a public manifest URL and does not permit custom folder/ZIP uploads, use its supported custom-module installation process. Use the manifest URL in the repository README.
 
@@ -43,7 +43,7 @@ If the host only accepts a public manifest URL and does not permit custom folder
 
 The lowest-ID connected GM is authoritative. Start runs from that GM's client. Other GMs/assistant GMs can view and send authorized runtime controls; their native roll dialogs execute on the authority. If the authority disconnects, the next connected GM restores the persisted run. The session pauses without a GM; reconnect and use Rejoin when one returns.
 
-Template and runtime state live separately in the **GM-only world JournalEntry compendium `world.cpr-net-architect`**. Do not expose that pack to players or export it into a shared world Journal. The module checks its permissions before use. Its index uses opaque document names.
+Template and runtime state live separately in the **GM-only world JournalEntry compendium `world.cpr-net-architect-nci-edition`**. Do not expose that pack to players or export it into a shared world Journal. The module checks its permissions before use. Its index uses opaque document names.
 
 Socket payloads use **ECDH P-256 / AES-GCM** encryption and authentication by default, or bundled TweetNaCl encrypted transport when HTTP compatibility is enabled. Public keys are bound to Foundry User documents; private keys stay in browser memory. Forged sender IDs, replayed packets, stale revisions, observer mutations, and arbitrary player control actions are rejected. Every viewer gets an allowlisted state projection; unknown frontier cards have only an opaque ID and position. Paths reveal only discovered topology and immediately adjacent frontier routes.
 
@@ -79,7 +79,7 @@ World settings cover theme, observer permission/prompting, generator defaults, c
 ## API and hooks
 
 ```js
-const net = game.modules.get("cpr-net-architect").api;
+const net = game.modules.get("cpr-net-architect-nci-edition").api;
 net.openManager();                                      // GM
 net.openArchitecture(architectureId);                    // GM
 await net.startNetrun(architectureId, actorUuid, {

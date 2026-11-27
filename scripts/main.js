@@ -1,4 +1,4 @@
-import { ID, setting, requireGM, log } from "./constants.js";
+import { ID, UPSTREAM_ID, setting, requireGM, log } from "./constants.js";
 import { registerSettings } from "./settings.js";
 import { ArchitectureService } from "./services/architecture-service.js";
 import { CPRSystemAdapter } from "./services/cpr-system-adapter.js";
@@ -84,6 +84,7 @@ Hooks.once("ready", async () => {
     runtime.ready = true;
     runtime.chat.initialize();
     game.modules.get(ID).api = buildAPI(runtime);
+    if (game.user.isGM && game.modules.get(UPSTREAM_ID)?.active) ui.notifications.warn("NET Architect (NCI Edition): the original NET Architect is active too. Each keeps its own windows, settings and data; disable one of them to avoid two NET buttons.");
     ui.chat?.render(false);
     runtime.authorityId = authority()?.id;
     if (runtime.sessions.isAuthority()) await runtime.sessions.restore();else if (authority()) await runtime.socket.request({

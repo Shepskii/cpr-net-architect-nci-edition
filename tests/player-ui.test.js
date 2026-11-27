@@ -81,7 +81,7 @@ test("player native roll posts a normal authored CPR card and spends LUCK on tha
   assert.equal(result.messageId, "chat1");
   assert.equal(posted.user, "player");
   assert.equal(posted.content, "<div>Native CPR roll: 14</div>");
-  assert.deepEqual(posted.flags["cpr-net-architect"].playerRoll, { token: "grant", actorUuid: actor.uuid, total: 14 });
+  assert.deepEqual(posted.flags["cpr-net-architect-nci-edition"].playerRoll, { token: "grant", actorUuid: actor.uuid, total: 14 });
   assert.deepEqual(update, { "system.stats.luck.value": 2 });
 });
 test("runner UI executes authorized rolls locally and submits only the chat reference", async () => {

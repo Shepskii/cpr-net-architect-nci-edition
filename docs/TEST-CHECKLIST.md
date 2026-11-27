@@ -13,7 +13,7 @@ Target **Foundry 12.343 + cyberpunk-red-core v0.92.4**. These boxes are intentio
 - [ ] Export JSON, import the export, and compare graph topology and fields. Malformed JSON, duplicate IDs, missing endpoints, and future schema versions give readable errors.
 - [ ] Generate a weighted graph with branches, 50 nodes, and custom weights. Edit it immediately.
 - [ ] Run the native CPR table generator on a new native NET Architecture Item, then Import from CPR. Check inferred branch junctions. Link CPR Item and verify native floors remain unchanged by linking.
-- [ ] Reload the GM or restart the hosted world. The saved architecture persists in `world.cpr-net-architect`.
+- [ ] Reload the GM or restart the hosted world. The saved architecture persists in `world.cpr-net-architect-nci-edition`.
 
 ## Actors and linked Documents
 
@@ -51,7 +51,7 @@ Target **Foundry 12.343 + cyberpunk-red-core v0.92.4**. These boxes are intentio
 - [ ] SHOW TO PLAYERS supports selected accounts, everyone by selecting all, and Netrunner Only by clearing selections. Observers receive the runner graph but no mutation controls.
 - [ ] STOP VIEWING and window X only close that local window. No session ends. Use REJOIN NET VIEW with spectator auto-open disabled: explicit rejoin still opens it.
 - [ ] Attempt an observer mutation through the API/socket: rejected. Forging a packet's sender ID fails authentication. Replaying a captured encrypted request fails. Nonparticipants receive no decryptable state.
-- [ ] Inspect player `game.modules.get('cpr-net-architect').api.getActiveSession()` and module network packets: hidden contents are absent or encrypted. Attempt to read the private pack as a player: denied. Inspect private ChatMessage source: only neutral placeholder and opaque card ID, never hidden native card contents.
+- [ ] Inspect player `game.modules.get('cpr-net-architect-nci-edition').api.getActiveSession()` and module network packets: hidden contents are absent or encrypted. Attempt to read the private pack as a player: denied. Inspect private ChatMessage source: only neutral placeholder and opaque card ID, never hidden native card contents.
 - [ ] Reload the Netrunner: permitted session and current position restore. Reload observer: authorized state restores subject to auto-open preference. Outsider cannot rejoin until included.
 - [ ] Disconnect the GM, then reconnect: current session remains persisted. With a second GM, verify authority handoff and avoid double execution of an interrupted roll/control action.
 - [ ] Change the reusable architecture while a run is active: current session snapshot stays unchanged. RESET NETRUN removes runtime discovery without modifying the saved template.

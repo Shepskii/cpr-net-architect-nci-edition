@@ -1,6 +1,6 @@
 {
-  "name": "cpr-net-architect",
-  "version": "0.6.1",
+  "name": "cpr-net-architect-nci-edition",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "scripts": {

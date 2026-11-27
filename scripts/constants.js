@@ -1,4 +1,6 @@
-export const ID = "cpr-net-architect";
+export const ID = "cpr-net-architect-nci-edition";
+/** The original module this one is forked from: read only, for taking over its data and importing its JSON. */
+export const UPSTREAM_ID = "cpr-net-architect";
 export const PACK = `world.${ID}`;
 export const VERSION = 1;
 export const TYPES = ["access", "password", "file", "control", "blackice", "demon", "data", "objective", "custom"];
@@ -38,10 +40,10 @@ export const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, c => 
 })[c]);
 export const log = {
   debug(...args) {
-    if (setting("debug")) console.debug("CPR NET Architect |", ...args);
+    if (setting("debug")) console.debug("NET Architect (NCI Edition) |", ...args);
   },
   error(error) {
-    console.error("CPR NET Architect |", error);
+    console.error("NET Architect (NCI Edition) |", error);
     ui.notifications.error(`NET Architect: ${error.message ?? error}`);
   }
 };

@@ -1,11 +1,15 @@
 {
-  "id": "cpr-net-architect",
-  "title": "NET Architect",
-  "description": "Interactive, synchronized Cyberpunk RED NET Architectures with private discovery and virtual NET movement.",
-  "version": "0.6.1",
+  "id": "cpr-net-architect-nci-edition",
+  "title": "NET Architect (NCI Edition)",
+  "description": "A fork of NET Architect for Night City Investments: interactive, synchronized Cyberpunk RED NET Architectures with private discovery and virtual NET movement, jack in at access points, NET scenes, and hooks for other modules.",
+  "version": "1.0.0",
   "authors": [
     {
-      "name": "NET Architect contributors"
+      "name": "Shepskii",
+      "url": "https://github.com/Shepskii"
+    },
+    {
+      "name": "NET Architect contributors (original module)"
     }
   ],
   "compatibility": {
@@ -43,9 +47,9 @@
   ],
   "socket": true,
   "license": "LICENSE",
-  "url": "https://github.com/SleepingM4n/cpr-net-architect",
-  "readme": "https://github.com/SleepingM4n/cpr-net-architect/blob/main/README.md",
-  "bugs": "https://github.com/SleepingM4n/cpr-net-architect/issues",
-  "manifest": "https://github.com/SleepingM4n/cpr-net-architect/releases/latest/download/module.json",
-  "download": "https://github.com/SleepingM4n/cpr-net-architect/releases/download/v0.6.1/cpr-net-architect-0.6.1.zip"
+  "url": "https://github.com/Shepskii/cpr-net-architect-nci-edition",
+  "readme": "https://github.com/Shepskii/cpr-net-architect-nci-edition/blob/main/README.md",
+  "bugs": "https://github.com/Shepskii/cpr-net-architect-nci-edition/issues",
+  "manifest": "https://github.com/Shepskii/cpr-net-architect-nci-edition/releases/latest/download/module.json",
+  "download": "https://github.com/Shepskii/cpr-net-architect-nci-edition/releases/download/v1.0.0/module.zip"
 }

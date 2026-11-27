@@ -66,7 +66,7 @@ test("module initializes under v12-shaped API and publishes controls/API without
       get: (id, key) => settings.get(key)
     },
     packs: new Map(),
-    modules: new Map([["cpr-net-architect", module]]),
+    modules: new Map([["cpr-net-architect-nci-edition", module], ["cpr-net-architect", { active: true }]]),
     socket: {
       on() {},
       emit() {}
@@ -82,10 +82,11 @@ test("module initializes under v12-shaped API and publishes controls/API without
       return pack;
     }
   };
-  const errors = [];
+  const errors = [], warnings = [];
   globalThis.ui = {
     notifications: {
-      error: e => errors.push(e)
+      error: e => errors.push(e),
+      warn: w => warnings.push(w)
     },
     controls: {
       render() {}
@@ -99,6 +100,7 @@ test("module initializes under v12-shaped API and publishes controls/API without
   await hooks.get("init")[0]();
   await hooks.get("ready")[0]();
   assert.deepEqual(errors, []);
+  assert.equal(warnings.filter(w => /original NET Architect is active/.test(w)).length, 1, "one notice when the original module is active too");
   assert.equal(typeof module.api.openManager, "function");
   assert.equal(module.api.getActiveSession(), null);
   const controls = [{
@@ -106,7 +108,7 @@ test("module initializes under v12-shaped API and publishes controls/API without
     tools: []
   }];
   hooks.get("getSceneControlButtons")[0](controls);
-  assert.equal(controls[0].tools[0].name, "cpr-net-architect");
+  assert.equal(controls[0].tools[0].name, "cpr-net-architect-nci-edition");
   assert.ok(settings.has("allowObservers"));
   assert.ok(settings.has("reducedMotion"));
   globalThis.localStorage = { getItem: () => null };

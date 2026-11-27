@@ -217,7 +217,7 @@ function combatFixture() {
     system: { derivedStats: { hp: { value: 35, max: 35 } } }, items: new Map(), receipts: [],
     getFlag() { return this.receipts; }, async update(data) {
       this.system.derivedStats.hp.value = data["system.derivedStats.hp.value"];
-      this.receipts = data["flags.cpr-net-architect.netDamageReceipts"];
+      this.receipts = data["flags.cpr-net-architect-nci-edition.netDamageReceipts"];
     } };
   const source = { uuid: "Actor.secretIce", name: "Sentinel", type: "blackIce", documentName: "Actor",
     system: { stats: { per: 4, spd: 6, atk: 7, def: 5, rez: { value: 15, max: 20 } } }, items: [] };
@@ -417,7 +417,7 @@ test("item pickup copies to actor once, preserves container schema, and enforces
     assert.equal(type, "Item");
     assert.equal(options.CPRsplitStack, true);
     added = data[0];
-    actor.items.push({ getFlag: () => added.flags["cpr-net-architect"].lootClaim });
+    actor.items.push({ getFlag: () => added.flags["cpr-net-architect-nci-edition"].lootClaim });
     return actor.items;
   };
   const source = { _id: "original", name: "Cyberdeck", type: "cyberdeck", system: { installedItems: { list: ["old-program"], slots: 7 }, isRezzed: true }, flags: {} };
@@ -758,4 +758,10 @@ test("automatic resolution cannot bypass a node's GM approval requirement", asyn
   globalThis.Dialog.confirm = async () => false;
   await assert.rejects(svc.handle(runner, request(s, "attempt", node.id)), /GM declined/);
   assert.ok(!s.clearedNodeIds.includes(node.id));
+});
+test("JSON exported by the original NET Architect still imports", async () => {
+  const a = architecture();
+  const upstream = { ...a, module: "cpr-net-architect" };
+  assert.equal(validateArchitecture(JSON.stringify(upstream)).name, a.name);
+  assert.throws(() => validateArchitecture({ ...a, module: "something-else" }), /module identifier/);
 });
