@@ -5,7 +5,7 @@ import { makeArchitecture } from "../scripts/services/import-export-service.js";
 import { ID } from "../scripts/constants.js";
 
 /** A GM, a player owning a Netrunner token, and a token linked as an access point, on one scene. */
-function fixture({ approve = false, reach = 2, answer = true } = {}) {
+function fixture({ approve = false, reach = 2, answer = true, sceneTools = true } = {}) {
   const gm = { id: "gm", name: "GM", isGM: true, active: true };
   const pat = { id: "pat", name: "Pat", isGM: false, active: true };
   const users = [gm, pat];
@@ -24,7 +24,8 @@ function fixture({ approve = false, reach = 2, answer = true } = {}) {
   const docs = [accessPoint, runnerToken, ghost];
   const prompts = [];
   const settings = { allowObservers: true, chatLevel: "none", accessPointReach: reach, approveJackIn: approve };
-  globalThis.game = { user: gm, users, combat: null, settings: { get: (_, key) => settings[key] } };
+  const modules = new Map([["pneuma-scenetools", { active: sceneTools }]]);
+  globalThis.game = { user: gm, users, modules, combat: null, settings: { get: (_, key) => settings[key] } };
   globalThis.canvas = { tokens: { controlled: [] } };
   globalThis.Hooks = { callAll() {} };
   globalThis.fromUuid = async uuid => docs.find(d => d.uuid === uuid) ?? null;
@@ -83,6 +84,39 @@ test("only a visible token linked to an architecture is an access point", async 
   hidden.accessPoint.hidden = true;
   await assert.rejects(hidden.jackIn(), /cannot see/);
   assert.equal(hidden.service.session, null);
+});
+
+/** Hide the access point and give it Scene Tools' discovery flag. */
+const hideWithSceneTools = (f, discovery) => {
+  f.accessPoint.hidden = true;
+  f.accessPoint.flags["pneuma-scenetools"] = { accessPoint: true, discovery: { revealed: true, public: false, users: [], runners: [], ...discovery } };
+};
+
+test("a hidden access point Scene Tools revealed to the player works as a visible one", async () => {
+  const f = fixture();
+  hideWithSceneTools(f, { users: [f.pat.id] });
+  await f.jackIn();
+  assert.equal(f.service.session.runner.userId, f.pat.id);
+
+  const far = fixture();
+  hideWithSceneTools(far, { users: [far.pat.id] });
+  far.runnerToken.x = 300;
+  await assert.rejects(far.jackIn(), /within 2 units/, "the same checks follow");
+});
+
+test("a hidden access point stays unseen when revealed to someone else, not revealed, or Scene Tools is off", async () => {
+  const someoneElse = fixture();
+  hideWithSceneTools(someoneElse, { users: ["sam"] });
+  await assert.rejects(someoneElse.jackIn(), /cannot see/);
+
+  const notYet = fixture();
+  hideWithSceneTools(notYet, { revealed: false, users: [notYet.pat.id] });
+  await assert.rejects(notYet.jackIn(), /cannot see/);
+
+  const off = fixture({ sceneTools: false });
+  hideWithSceneTools(off, { users: [off.pat.id] });
+  await assert.rejects(off.jackIn(), /cannot see/, "Scene Tools' old flag does nothing once it is off");
+  assert.equal(off.service.session, null);
 });
 
 test("with approval on, the authority GM is asked; approving starts the run and declining tells the player", async () => {
@@ -163,4 +197,18 @@ test("jackIn(token) refuses on the player's client without troubling the GM", as
   const watching = await playerClient(f, { view: { id: "run" } });
   await assert.rejects(watching.api.jackIn(c.terminal), /already active/);
   assert.deepEqual([...c.requests, ...watching.requests], []);
+});
+
+test("jackIn(token) at a hidden access point: revealed to this player it goes ahead, otherwise refused on their client", async () => {
+  const f = fixture();
+  hideWithSceneTools(f, { users: [f.pat.id] });
+  const c = await playerClient(f);
+  await c.api.jackIn(c.terminal);
+  assert.equal(f.service.session.runner.userId, f.pat.id);
+
+  const other = fixture();
+  hideWithSceneTools(other, { users: ["sam"] });
+  const o = await playerClient(other);
+  await assert.rejects(o.api.jackIn(o.terminal), /cannot see/);
+  assert.deepEqual(o.requests, []);
 });

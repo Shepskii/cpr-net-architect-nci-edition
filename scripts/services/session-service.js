@@ -1,6 +1,6 @@
 import { MAX_RUNNERS, ensureRunners, syncRunner, selectRunner } from "./runner-state.js";
-import { ID, uid, clone, assert, setting, requireGM, log, optionalDocument, escapeHTML } from "../constants.js";
-import { jackInRefusal, linkedArchitectureId, footprint, gridOf } from "./access-point-rules.js";
+import { ID, uid, clone, assert, setting, moduleActive, requireGM, log, optionalDocument, escapeHTML } from "../constants.js";
+import { jackInRefusal, linkedArchitectureId, footprint, gridOf, canSeeAccessPoint, SCENE_TOOLS } from "./access-point-rules.js";
 import { authority } from "./socket-service.js";
 import { canRun, canView, getVisibleSessionStateForUser } from "./permission-service.js";
 import { neighbors } from "../graph/graph-layout.js";
@@ -56,7 +56,7 @@ export class SessionService {
     const accessPoint = await optionalDocument(tokenUuid);
     const architectureId = accessPoint?.documentName === "Token" ? linkedArchitectureId(accessPoint) : null;
     assert(architectureId, "This token is not an access point.");
-    assert(user.isGM || !accessPoint.hidden, "You cannot see that access point.");
+    assert(canSeeAccessPoint(accessPoint, user, moduleActive(SCENE_TOOLS)), "You cannot see that access point.");
     const runnerToken = await optionalDocument(runnerTokenUuid);
     const actor = runnerToken?.documentName === "Token" ? runnerToken.actor : null;
     const netrunner = actor && actor.testUserPermission(user, "OWNER") && this.adapter.qualifies(actor);

@@ -34,8 +34,8 @@ export function jackInRefusal({ runner, accessPoint, grid, reach, runActive }) {
   return null;
 }
 
-/** The architecture id a token is linked to as an access point, or null. */
-export const linkedArchitectureId = token => token?.getFlag?.(ID, "architectureId") || null;
+/** The architecture id a token (a document, or its data) is linked to as an access point, or null. */
+export const linkedArchitectureId = token => (token?.getFlag ? token.getFlag(ID, "architectureId") : token?.flags?.[ID]?.architectureId) || null;
 
 /** A token document's place for the checks: its scene, and position and size in pixels. */
 export function footprint(token) {
@@ -46,4 +46,50 @@ export function footprint(token) {
 /** A token document's scene grid, as the checks need it. */
 export function gridOf(token) {
   return { size: token.parent?.grid?.size ?? 100, distance: token.parent?.grid?.distance ?? 1 };
+}
+
+/** Pneuma's Scene Tools, which reveals hidden access points to chosen players. Optional: only its flags are read. */
+export const SCENE_TOOLS = "pneuma-scenetools";
+
+/**
+ * Whether Scene Tools has revealed this access point to the user: its token is a Scene Tools access point,
+ * revealed, and the user is in the audience (everyone when public). The rule is Scene Tools' own `canSeeAP`,
+ * written against its flag as 0.8.10 keeps it: `flags["pneuma-scenetools"] = { accessPoint: true,
+ * discovery: { revealed, public, users: [userId] } }`. Worlds may run a later Scene Tools, so any other shape
+ * counts as not revealed, keeping the access point hidden rather than findable.
+ * @param {{flags?:object}|null} token a token document, or its data
+ * @param {{id:string}|null} user
+ */
+export function revealedBySceneTools(token, user) {
+  const data = token?.flags?.[SCENE_TOOLS];
+  if (!user?.id || data?.accessPoint !== true) return false;
+  const shown = data.discovery;
+  if (shown?.revealed !== true) return false;
+  return shown.public === true || (Array.isArray(shown.users) && shown.users.includes(user.id));
+}
+
+/**
+ * Whether the user may see an access point to jack in there: a GM always, anyone while it isn't hidden,
+ * and, while Scene Tools is active, the players it has revealed the hidden token to.
+ */
+export function canSeeAccessPoint(token, user, sceneToolsActive) {
+  return !!user?.isGM || !token?.hidden || (!!sceneToolsActive && revealedBySceneTools(token, user));
+}
+
+/**
+ * The hidden access point under a canvas point that Scene Tools revealed to the user, or null. Hidden tokens
+ * take no clicks of their own, so a right-click on the canvas is matched against their areas; visible tokens
+ * are left to their own right-click. Of overlapping ones, the last (drawn on top) wins.
+ * @param {Iterable<object>} tokens token documents on the viewed scene
+ * @param {{x:number,y:number}} point canvas pixels
+ * @param {{id:string}} user
+ */
+export function revealedAccessPointAt(tokens, point, user) {
+  let found = null;
+  for (const token of tokens) {
+    if (!token?.hidden || !linkedArchitectureId(token) || !revealedBySceneTools(token, user)) continue;
+    const { x, y, width, height } = footprint(token);
+    if (point.x >= x && point.x < x + width && point.y >= y && point.y < y + height) found = token;
+  }
+  return found;
 }

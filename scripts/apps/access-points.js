@@ -1,5 +1,5 @@
-import { ID, assert, escapeHTML, log, setting } from "../constants.js";
-import { jackInRefusal, linkedArchitectureId, footprint, gridOf } from "../services/access-point-rules.js";
+import { ID, assert, escapeHTML, log, moduleActive, setting } from "../constants.js";
+import { jackInRefusal, linkedArchitectureId, footprint, gridOf, canSeeAccessPoint, revealedAccessPointAt, SCENE_TOOLS } from "../services/access-point-rules.js";
 
 /** Access points: a token linked to an architecture, where a player jacks in with their selected Netrunner. */
 
@@ -15,7 +15,7 @@ export function selectedNetrunner(adapter, accessPoint) {
 export function jackInBlocked(runtime, token) {
   const doc = documentOf(token);
   if (!linkedArchitectureId(doc)) return "This token is not an access point.";
-  if (doc.hidden && !game.user.isGM) return "You cannot see that access point.";
+  if (!canSeeAccessPoint(doc, game.user, moduleActive(SCENE_TOOLS))) return "You cannot see that access point.";
   const runner = selectedNetrunner(runtime.adapter, doc);
   return jackInRefusal({
     runner: runner ? footprint(documentOf(runner)) : null,
@@ -85,6 +85,56 @@ function registerTokenClass() {
       event.stopPropagation();
     }
   };
+}
+
+/** Pointer travel, in screen pixels, beyond which a right press is a pan rather than a click. */
+const CLICK_SLOP = 5;
+
+/**
+ * Scene Tools keeps a revealed access point's token hidden and draws its own marker, so the player can't
+ * right-click the token. Catch the player's right-click on the canvas instead: over a linked hidden token that
+ * Scene Tools revealed to them, open its HUD with Jack in. Plain DOM listeners on the board, reading the event
+ * and changing nothing, so ordinary right-clicks, pans and other tokens behave as before.
+ */
+function registerHiddenRightClick(getRuntime) {
+  let press = null;
+  const pointAt = event => canvas.canvasCoordinatesFromClient?.({ x: event.clientX, y: event.clientY }) ?? canvas.mousePosition;
+  const wanted = () => {
+    const runtime = getRuntime();
+    if (!runtime?.ready || game.user.isGM || !moduleActive(SCENE_TOOLS) || !canvas.ready) return false;
+    if (canvas.activeLayer !== canvas.tokens || measuring()) return false;
+    // A visible token under the pointer takes its own right-click.
+    const hover = canvas.tokens.hover;
+    return !(hover && hover.isVisible);
+  };
+  const onDown = event => {
+    press = event.button === 2 && wanted() ? { x: event.clientX, y: event.clientY, hud: canvas.tokens.hud.object } : null;
+  };
+  const onUp = event => {
+    const start = press;
+    press = null;
+    if (!start || event.button !== 2 || Math.hypot(event.clientX - start.x, event.clientY - start.y) > CLICK_SLOP) return;
+    const point = pointAt(event);
+    // After the core's own right-click handling has finished with the HUD.
+    setTimeout(() => {
+      try {
+        if (!point || !wanted()) return;
+        const token = revealedAccessPointAt(canvas.tokens.placeables.map(t => t.document), point, game.user)?.object;
+        if (!token) return;
+        const hud = canvas.tokens.hud;
+        if (start.hud === token) hud.clear();
+        else hud.bind(token);
+      } catch (error) {
+        log.error(error);
+      }
+    }, 0);
+  };
+  Hooks.once("canvasReady", () => {
+    const board = canvas.app?.view;
+    if (!board?.addEventListener) return;
+    board.addEventListener("pointerdown", onDown, true);
+    globalThis.addEventListener("pointerup", onUp, true);
+  });
 }
 
 function hudIcon(icon, title, run) {
@@ -159,6 +209,7 @@ async function linkArchitecture(runtime, token) {
 /** At init: the right-click and the token HUD. `getRuntime` returns the module's runtime once it's ready. */
 export function registerAccessPoints(getRuntime) {
   registerTokenClass();
+  registerHiddenRightClick(getRuntime);
   Hooks.on("renderTokenHUD", (hud, html) => {
     try {
       decorateHUD(getRuntime(), hud, html);
