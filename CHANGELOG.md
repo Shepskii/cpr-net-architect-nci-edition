@@ -1,3 +1,16 @@
+# 1.0.0 (NET Architect (NCI Edition))
+
+The first release of this fork of NET Architect 0.6.1, under its own id, `cpr-net-architect-nci-edition`.
+
+- Install alongside NET Architect; architectures are copied over on first load, and **Copy from NET Architect** copies again later. NET Architect's JSON imports.
+- Fix: the Live NETRUN window keeps updating after a runner jacks in.
+- Jack in at any token linked as an access point, including hidden ones Pneuma's Scene Tools has revealed to the player. Settings: Access point reach (2), GM approves jack in (on).
+- The GM's own art on the NET map: node tiles (images or videos) and a background, from two folder settings. Undiscovered nodes show none.
+- Night City Investments' look, following Pneuma's Visual Tools skins; the Red and 2077 themes are removed.
+- A player's NET windows close at jack out and when the run ends.
+- Hooks `cprNetArchitectNci.runStarted`, `runnerLeft`, `runEnded`, `itemTaken`; API `addRunItem` and `jackIn`.
+- Saving an architecture removes fields an earlier version stored, so the save check no longer fails after an upgrade.
+
 # 0.6.1
 
 - Remove a player Netrunner from the roster on Jack Out, freeing their slot immediately.
