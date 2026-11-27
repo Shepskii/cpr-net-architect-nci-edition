@@ -43,11 +43,14 @@ export class ArchitectureService {
     assert(a, "Architecture was deleted or does not exist.");
     return a;
   }
-  /** The architecture a CPR NET Architecture item links to: the fork's flag, else NET Architect's, else null. */
+  /**
+   * The architecture a CPR NET Architecture item links to: the fork's flag, else NET Architect's, else null
+   * for an item linked to nothing. A link to an architecture that's gone throws, as NET Architect does.
+   */
   linkedArchitecture(item) {
     // NET Architect's flag is read raw, because getFlag throws while that module is disabled.
     const id = item.getFlag(ID, "architectureId") ?? item.flags?.[UPSTREAM_ID]?.architectureId;
-    return (id && this.list().find(a => a.id === id)) ?? null;
+    return id ? this.get(id) : null;
   }
   save(data) {
     const snapshot = clone(data);

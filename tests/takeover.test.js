@@ -126,8 +126,14 @@ test("a CPR item linked by NET Architect's flag resolves its architecture when t
   await w.store.copyFromUpstream();
   assert.equal(w.store.linkedArchitecture(netarchItem({ [UPSTREAM_ID]: { architectureId: theirs.id } }))?.id, theirs.id);
   assert.equal(w.store.linkedArchitecture(netarchItem({ [ID]: { architectureId: mine.id }, [UPSTREAM_ID]: { architectureId: theirs.id } }))?.id, mine.id, "the fork's own flag wins");
-  assert.equal(w.store.linkedArchitecture(netarchItem({})), null);
-  assert.equal(w.store.linkedArchitecture(netarchItem({ [UPSTREAM_ID]: { architectureId: "never-copied" } })), null);
+  assert.equal(w.store.linkedArchitecture(netarchItem({})), null, "an item linked to nothing is imported afresh");
+});
+
+test("a CPR item whose linked architecture is gone refuses, as NET Architect does, rather than importing a copy", async () => {
+  const mine = makeArchitecture("Linked in the fork");
+  const w = world({ forkArchitectures: [mine] });
+  assert.throws(() => w.store.linkedArchitecture(netarchItem({ [UPSTREAM_ID]: { architectureId: "never-copied" } })), /Architecture was deleted/);
+  assert.throws(() => w.store.linkedArchitecture(netarchItem({ [ID]: { architectureId: "deleted" } })), /Architecture was deleted/);
 });
 
 test("the takeover runs on the first load only: a store the GM emptied later is not refilled on reload", async () => {
