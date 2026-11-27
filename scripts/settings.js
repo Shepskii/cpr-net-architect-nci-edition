@@ -35,7 +35,7 @@ export function registerSettings({ copyFromUpstream } = {}) {
     type: Boolean,
     default: false
   });
-  // The GM's own art for NET scenes (net-scene.js). Optional: without them, nodes are drawn.
+  // The GM's own art for the NET map (art-service.js). Optional: without them, the map keeps its plain look.
   for (const key of ["tileArtFolder", "backgroundFolder"]) game.settings.register(ID, key, {
     name: `NETA.settings.${key}`,
     hint: `NETA.settings.${key}Hint`,

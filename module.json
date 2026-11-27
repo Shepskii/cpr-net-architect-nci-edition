@@ -1,7 +1,7 @@
 {
   "id": "cpr-net-architect-nci-edition",
   "title": "NET Architect (NCI Edition)",
-  "description": "A fork of NET Architect for Night City Investments: interactive, synchronized Cyberpunk RED NET Architectures with private discovery and virtual NET movement, jack in at access points, NET scenes, and hooks for other modules.",
+  "description": "A fork of NET Architect for Night City Investments: interactive, synchronized Cyberpunk RED NET Architectures with private discovery and virtual NET movement, jack in at access points, the GM's own art on the NET map, and hooks for other modules.",
   "version": "1.0.0",
   "authors": [
     {

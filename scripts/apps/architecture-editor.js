@@ -5,8 +5,7 @@ import { makeNode, validateArchitecture, downloadArchitecture } from "../service
 import { autoLayout } from "../graph/graph-layout.js";
 import { renderGraph } from "../graph/graph-renderer.js";
 import { GraphInteractions } from "../graph/graph-interactions.js";
-import { SCENE_FOLDER } from "../scene/net-scene-service.js";
-import { backgroundWindow, chosenBackground, fileName } from "../scene/net-scene.js";
+import { artChoices } from "../services/art-rules.js";
 import { NETApplication, button as b, field, check, options, formDialog } from "./ui.js";
 export class ArchitectureEditor extends NETApplication {
   constructor(runtime, architecture) {
@@ -23,8 +22,12 @@ export class ArchitectureEditor extends NETApplication {
   async getData() {
     const a = this.architecture,
       n = a.nodes.find(n => n.id === this.selected);
-    // The art folders are listed once per editor, and again on each Build.
-    this.art ??= await this.runtime.scenes.artFiles();
+    // The art folders are listed once per editor, and again when the GM opens Name / Theme / Background.
+    this.art ??= await this.runtime.art.files();
+    // The map as it will look in the Live NETRUN window. A node drawn with art for the first time gets its random
+    // pick now, stored on the saved architecture and kept on this copy, so it never changes after.
+    const { architecture: shown, picks } = await this.runtime.art.dress(a, this.art);
+    for (const node of a.nodes) if (picks[node.id]) node.artPick = picks[node.id];
     let inspector = "<p>Select a node.</p>";
     if (n) {
       const attachments = await Promise.all(n.attachments.map(async x => {
@@ -34,61 +37,17 @@ export class ArchitectureEditor extends NETApplication {
       inspector = `<h3>NODE CONFIGURATION</h3><form class="neta-node-form" data-node-id="${e(n.id)}">${field("name", "Name", n.name)}<label>Type<select name="type">${options([...new Set([...TYPES, n.type])], n.type)}</select></label>${field("customType", "Custom type (optional)", "")}${field("depth", "Floor / depth", n.depth ?? "", "number")}${field("icon", "Icon / symbol", n.icon)}${field("color", "Accent", n.color || "#ee354e", "color")}${this.artField(n)}<label>Player notes<textarea name="notes">${e(n.notes)}</textarea></label><label>GM notes<textarea name="gmNotes">${e(n.gmNotes)}</textarea></label>${check("alwaysVisible", "Always show node (connections only nearby)", n.alwaysVisible)}${check("bypassAllowed", "Allow bypass without cracking (GM can change during run)", n.bypassAllowed)}<h4>CHALLENGE</h4>${check("enabled", "Enable Interface check", n.challenge.enabled)}<label>Native action<select name="action">${options(ABILITIES, n.challenge.action)}</select></label>${field("dv", "Difficulty Value", n.challenge.dv, "number")}${[["revealOnSuccess", "Reveal on success"], ["allowRetry", "Allow retry"], ["blocksOnFailure", "Failure blocks movement"], ["activateIceOnFailure", "Failure activates attached ICE"], ["autoResolve", "Automatically resolve"], ["requireApproval", "GM approval required"]].map(([key, label]) => check(key, label, n.challenge[key])).join("")}</form><div class="neta-toolbar">${b("entry", "Set Entry")}${b("duplicate-node", "Duplicate")}${b("delete-node", "Delete")}</div><h4>CONNECTIONS</h4><label>Connect to<select class="neta-connect-target">${options(a.nodes.filter(x => x.id !== n.id).map(x => [x.id, x.name]))}</select></label>${b("connect", "Connect")}<ul>${a.edges.filter(x => x.from === n.id || x.to === n.id).map(edge => `<li>${e(a.nodes.find(x => x.id === (edge.from === n.id ? edge.to : edge.from))?.name)}${b("disconnect", "Disconnect", `data-id="${edge.id}"`)}${b("reconnect", "Reconnect", `data-id="${edge.id}"`)}</li>`).join("")}</ul><h4>ATTACHMENTS</h4><p class="neta-muted">Drop Actors, Items, Journals, Pages, or Macros onto the node. New links are GM-only.</p><ul>${attachments.join("")}</ul><h4>MEATSPACE CONTROLS</h4>${b("add-control", "Add Control Action")}<ul>${n.controls.map(c => `<li>${e(c.label)} <small>${e(c.documentType)} / ${e(c.action)} ${c.approved ? "APPROVED" : ""}</small>${b("edit-control", "Edit", `data-id="${c.id}"`)}${b("remove-control", "Remove", `data-id="${c.id}"`)}</li>`).join("")}</ul>`;
     }
     return {
-      body: `<div class="neta-shell neta-theme-${a.theme}"><header class="neta-header"><div><span class="neta-kicker">NET ARCHITECT / EDIT MODE ${this.dirty ? "/ UNSAVED" : ""}</span><h2>${e(a.name)}</h2></div><div class="neta-toolbar">${b("settings", "Name / Theme")}${b("add", "Add Node")}${b("layout", "Auto-layout")}${b("fit", "Fit")}${b("export", "Export")}${b("sync-native", "Link CPR Item")}${this.sceneButtons()}${b("save", this.saving ? "Saving…" : "Save Architecture", this.saving ? "disabled" : "")}</div></header>${this.saveError ? `<p class="neta-save-error" role="alert">${e(this.saveError)}</p>` : ""}<main class="neta-main">${renderGraph(a, {
+      body: `<div class="neta-shell neta-theme-${a.theme}"><header class="neta-header"><div><span class="neta-kicker">NET ARCHITECT / EDIT MODE ${this.dirty ? "/ UNSAVED" : ""}</span><h2>${e(a.name)}</h2></div><div class="neta-toolbar">${b("settings", "Name / Theme / Background")}${b("add", "Add Node")}${b("layout", "Auto-layout")}${b("fit", "Fit")}${b("export", "Export")}${b("sync-native", "Link CPR Item")}${b("save", this.saving ? "Saving…" : "Save Architecture", this.saving ? "disabled" : "")}</div></header>${this.saveError ? `<p class="neta-save-error" role="alert">${e(this.saveError)}</p>` : ""}<main class="neta-main">${renderGraph(shown, {
         selected: this.selected,
         edit: true
       })}<aside class="neta-inspector">${inspector}${participantPanel(a, a.participants, true, true)}</aside></main><footer>EDIT MODE · UUID-linked content · Save before starting a NETRUN</footer></div>`
     };
   }
-  /** The node's tile image on the NET scene: picked by type from the tile art folder, or chosen here. */
+  /** The node's image on the map: picked by type from the tile art folder, or chosen here. */
   artField(n) {
     const tiles = this.art?.tiles ?? [];
-    if (!tiles.length && !n.artChoice) return `<p class="neta-muted">Tile image: set a Tile art folder in the module settings to use your own art on the NET scene.</p>`;
-    const choices = [["", "By type (picked from the folder)"], ...(n.artChoice && !tiles.includes(n.artChoice) ? [[n.artChoice, `${fileName(n.artChoice)} (not in the folder)`]] : []), ...tiles.map(path => [path, fileName(path)])];
-    return `<label>Tile image<select name="artChoice">${options(choices, n.artChoice)}</select></label>`;
-  }
-  sceneButtons() {
-    const built = this.runtime.scenes.find(this.architecture.id);
-    const busy = this.building ? "disabled" : "";
-    return built ? `${b("build-scene", this.building ? "Rebuilding…" : "Rebuild NET scene", busy)}${b("view-scene", "View NET scene")}` : b("build-scene", this.building ? "Building…" : "Build NET scene", busy);
-  }
-  async buildScene() {
-    if (this.building) return;
-    if (this.dirty) await this.saveArchitecture();
-    assert(!this.dirty, "Save the architecture before building its NET scene.");
-    this.building = true;
-    this.render(false, { focus: false });
-    try {
-      const a = this.architecture;
-      this.art = await this.runtime.scenes.artFiles();
-      // The build window: only needed when there are backgrounds to choose from. Without one, or when the GM
-      // keeps the scene's background, the build leaves the scene's background image alone.
-      let background;
-      if (this.art.backgrounds.length) {
-        const again = !!this.runtime.scenes.find(a.id);
-        const { choices, selected } = backgroundWindow({ backgrounds: this.art.backgrounds, stored: a.sceneBackground, rebuild: again });
-        const f = await formDialog(again ? "Rebuild NET scene" : "Build NET scene", `<label>Background<select name="background">${options(choices, selected)}</select></label><p class="neta-muted">The background is stretched to cover the scene.</p>`, again ? "Rebuild" : "Build");
-        if (!f) return;
-        background = chosenBackground(f.background);
-        if (background !== undefined && a.sceneBackground !== (background ?? "")) {
-          a.sceneBackground = background ?? "";
-          this.dirty = true;
-        }
-      }
-      const { scene, rebuilt, picks } = await this.runtime.scenes.build(a, { background });
-      // During this architecture's live run, what the run hasn't found goes straight back into hiding.
-      if (rebuilt) await this.runtime.sceneRun.rebuilt(scene);
-      ui.notifications.info(rebuilt ? `Rebuilt the NET scene "${scene.name}" from the graph.` : `Built the NET scene "${scene.name}" in the "${SCENE_FOLDER}" scene folder.`);
-      // Store the new random picks on the nodes, so the next rebuild keeps them (docs/adr/0001).
-      for (const node of a.nodes) if (picks[node.id] && node.artPick !== picks[node.id]) {
-        node.artPick = picks[node.id];
-        this.dirty = true;
-      }
-      if (this.dirty) await this.saveArchitecture();
-    } finally {
-      this.building = false;
-      this.render(false, { focus: false });
-    }
+    if (!tiles.length && !n.artChoice) return `<p class="neta-muted">Node image: set a Tile art folder in the module settings to show your own art on the map.</p>`;
+    return `<label>Node image<select name="artChoice">${options(artChoices(tiles, n.artChoice, "By type (picked from the folder)"), n.artChoice)}</select></label>`;
   }
   activateListeners(html) {
     super.activateListeners(html);
@@ -187,10 +146,16 @@ export class ArchitectureEditor extends NETApplication {
         return;
       case "settings":
         {
-          const f = await formDialog("Architecture", `${field("name", "Name", a.name)}<label>Theme<select name="theme">${options([["red", "Cyberpunk RED"], ["2077", "Neon 2077"]], a.theme)}</select></label>`);
+          this.art = await this.runtime.art.files();
+          const backgrounds = this.art.backgrounds;
+          const background = backgrounds.length || a.background
+            ? `<label>Background<select name="background">${options(artChoices(backgrounds, a.background, "None (plain dark)"), a.background)}</select></label><p class="neta-muted">Shown behind the map here and in the Live NETRUN window, for everyone viewing.</p>`
+            : `<p class="neta-muted">Background: set a Scene backgrounds folder in the module settings to show one behind the map.</p>`;
+          const f = await formDialog("Architecture", `${field("name", "Name", a.name)}<label>Theme<select name="theme">${options([["red", "Cyberpunk RED"], ["2077", "Neon 2077"]], a.theme)}</select></label>${background}`);
           if (f) {
             a.name = f.name.trim() || "Night City Datafort";
             a.theme = f.theme;
+            if ("background" in f) a.background = f.background;
           }
           break;
         }
@@ -272,12 +237,6 @@ export class ArchitectureEditor extends NETApplication {
         return;
       case "export":
         downloadArchitecture(a);
-        return;
-      case "build-scene":
-        await this.buildScene();
-        return;
-      case "view-scene":
-        await this.runtime.scenes.find(a.id)?.view();
         return;
       case "sync-native":
         await this.runtime.adapter.syncNative(a);

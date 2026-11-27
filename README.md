@@ -2,6 +2,15 @@
 
 A fork of [NET Architect](https://github.com/SleepingM4n/cpr-net-architect) 0.6.1 by NET Architect contributors (MIT), for use with Night City Investments. It installs alongside the original under its own id, `cpr-net-architect-nci-edition`, with its own settings, flags, socket and private pack. Everything below is the original module's documentation unless it says otherwise; the full README for this edition comes with v1.0.0.
 
+## Your own art on the NET map
+
+This edition can dress the NET map with your art. It ships none. NET runs stay in the module's window: the map in the architecture editor and the Live NETRUN window shows the art, and nothing goes on a Foundry scene.
+
+- **Two optional world settings**, each chosen with Foundry's folder picker: **Tile art folder** and **Scene backgrounds folder**. Left empty, the map keeps its plain look.
+- **Node images:** an image in the tile art folder matches a node type by the start of its file name, for example `password.webp` or `blackice-2.png`. It fills the node's card, and the node's type, name and status sit over it on a dark band. With several images for one type, each node gets one at random the first time it's drawn, and keeps it. In the editor's node settings, **Node image** lets you choose any image from the folder for that node instead. A node with no matching image looks as it always has.
+- **Background:** in the editor, **Name / Theme / Background** offers the backgrounds folder's images, plus **None**. The background shows behind the map in the editor and in the Live NETRUN window, for the GM, runners and observers.
+- **Undiscovered nodes show no art.** They keep the UNKNOWN look, and a player's client isn't sent the image of a node they haven't found.
+
 ## For module authors: run hooks and live run items
 
 This edition adds hooks and an API call so another module can follow a run and add to it without reading the saved session. The original API (`startNetrun`, `getActiveSession` and the rest, see the [reference](docs/REFERENCE.md#api-and-hooks)) is unchanged.

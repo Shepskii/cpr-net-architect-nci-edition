@@ -32,9 +32,9 @@
       "copyFromUpstreamLabel": "Copy from NET Architect",
       "copyFromUpstreamHint": "Copies architectures from the original NET Architect's storage that this module doesn't have yet, keeping their ids. Existing architectures here are never changed, and NET Architect's own storage is only read.",
       "tileArtFolder": "Tile art folder",
-      "tileArtFolderHint": "Optional. Images for NET scene tiles, matched to a node type by the start of the file name (for example password.webp, blackice-2.png). With several for one type, each node gets one at random. Nodes with no match are drawn as labelled shapes.",
+      "tileArtFolderHint": "Optional. Images that fill node cards on the NET map, matched to a node type by the start of the file name (for example password.webp, blackice-2.png). With several for one type, each node gets one at random and keeps it. Nodes with no match keep the plain look.",
       "backgroundFolder": "Scene backgrounds folder",
-      "backgroundFolderHint": "Optional. Images offered as the backdrop when building a NET scene, stretched to cover it. None keeps the scene plain and dark."
+      "backgroundFolderHint": "Optional. Images offered as an architecture's background in the editor, shown behind the NET map in the editor and the Live NETRUN window. None keeps the map plain and dark."
     }
   }
 }
