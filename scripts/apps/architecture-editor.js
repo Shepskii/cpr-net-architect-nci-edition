@@ -5,6 +5,7 @@ import { makeNode, validateArchitecture, downloadArchitecture } from "../service
 import { autoLayout } from "../graph/graph-layout.js";
 import { renderGraph } from "../graph/graph-renderer.js";
 import { GraphInteractions } from "../graph/graph-interactions.js";
+import { SCENE_FOLDER } from "../scene/net-scene-service.js";
 import { NETApplication, button as b, field, check, options, formDialog } from "./ui.js";
 export class ArchitectureEditor extends NETApplication {
   constructor(runtime, architecture) {
@@ -30,11 +31,30 @@ export class ArchitectureEditor extends NETApplication {
       inspector = `<h3>NODE CONFIGURATION</h3><form class="neta-node-form" data-node-id="${e(n.id)}">${field("name", "Name", n.name)}<label>Type<select name="type">${options([...new Set([...TYPES, n.type])], n.type)}</select></label>${field("customType", "Custom type (optional)", "")}${field("depth", "Floor / depth", n.depth ?? "", "number")}${field("icon", "Icon / symbol", n.icon)}${field("color", "Accent", n.color || "#ee354e", "color")}<label>Player notes<textarea name="notes">${e(n.notes)}</textarea></label><label>GM notes<textarea name="gmNotes">${e(n.gmNotes)}</textarea></label>${check("alwaysVisible", "Always show node (connections only nearby)", n.alwaysVisible)}${check("bypassAllowed", "Allow bypass without cracking (GM can change during run)", n.bypassAllowed)}<h4>CHALLENGE</h4>${check("enabled", "Enable Interface check", n.challenge.enabled)}<label>Native action<select name="action">${options(ABILITIES, n.challenge.action)}</select></label>${field("dv", "Difficulty Value", n.challenge.dv, "number")}${[["revealOnSuccess", "Reveal on success"], ["allowRetry", "Allow retry"], ["blocksOnFailure", "Failure blocks movement"], ["activateIceOnFailure", "Failure activates attached ICE"], ["autoResolve", "Automatically resolve"], ["requireApproval", "GM approval required"]].map(([key, label]) => check(key, label, n.challenge[key])).join("")}</form><div class="neta-toolbar">${b("entry", "Set Entry")}${b("duplicate-node", "Duplicate")}${b("delete-node", "Delete")}</div><h4>CONNECTIONS</h4><label>Connect to<select class="neta-connect-target">${options(a.nodes.filter(x => x.id !== n.id).map(x => [x.id, x.name]))}</select></label>${b("connect", "Connect")}<ul>${a.edges.filter(x => x.from === n.id || x.to === n.id).map(edge => `<li>${e(a.nodes.find(x => x.id === (edge.from === n.id ? edge.to : edge.from))?.name)}${b("disconnect", "Disconnect", `data-id="${edge.id}"`)}${b("reconnect", "Reconnect", `data-id="${edge.id}"`)}</li>`).join("")}</ul><h4>ATTACHMENTS</h4><p class="neta-muted">Drop Actors, Items, Journals, Pages, or Macros onto the node. New links are GM-only.</p><ul>${attachments.join("")}</ul><h4>MEATSPACE CONTROLS</h4>${b("add-control", "Add Control Action")}<ul>${n.controls.map(c => `<li>${e(c.label)} <small>${e(c.documentType)} / ${e(c.action)} ${c.approved ? "APPROVED" : ""}</small>${b("edit-control", "Edit", `data-id="${c.id}"`)}${b("remove-control", "Remove", `data-id="${c.id}"`)}</li>`).join("")}</ul>`;
     }
     return {
-      body: `<div class="neta-shell neta-theme-${a.theme}"><header class="neta-header"><div><span class="neta-kicker">NET ARCHITECT / EDIT MODE ${this.dirty ? "/ UNSAVED" : ""}</span><h2>${e(a.name)}</h2></div><div class="neta-toolbar">${b("settings", "Name / Theme")}${b("add", "Add Node")}${b("layout", "Auto-layout")}${b("fit", "Fit")}${b("export", "Export")}${b("sync-native", "Link CPR Item")}${b("save", this.saving ? "Saving…" : "Save Architecture", this.saving ? "disabled" : "")}</div></header>${this.saveError ? `<p class="neta-save-error" role="alert">${e(this.saveError)}</p>` : ""}<main class="neta-main">${renderGraph(a, {
+      body: `<div class="neta-shell neta-theme-${a.theme}"><header class="neta-header"><div><span class="neta-kicker">NET ARCHITECT / EDIT MODE ${this.dirty ? "/ UNSAVED" : ""}</span><h2>${e(a.name)}</h2></div><div class="neta-toolbar">${b("settings", "Name / Theme")}${b("add", "Add Node")}${b("layout", "Auto-layout")}${b("fit", "Fit")}${b("export", "Export")}${b("sync-native", "Link CPR Item")}${this.sceneButtons()}${b("save", this.saving ? "Saving…" : "Save Architecture", this.saving ? "disabled" : "")}</div></header>${this.saveError ? `<p class="neta-save-error" role="alert">${e(this.saveError)}</p>` : ""}<main class="neta-main">${renderGraph(a, {
         selected: this.selected,
         edit: true
       })}<aside class="neta-inspector">${inspector}${participantPanel(a, a.participants, true, true)}</aside></main><footer>EDIT MODE · UUID-linked content · Save before starting a NETRUN</footer></div>`
     };
+  }
+  sceneButtons() {
+    const built = this.runtime.scenes.find(this.architecture.id);
+    const busy = this.building ? "disabled" : "";
+    return built ? `${b("build-scene", this.building ? "Rebuilding…" : "Rebuild NET scene", busy)}${b("view-scene", "View NET scene")}` : b("build-scene", this.building ? "Building…" : "Build NET scene", busy);
+  }
+  async buildScene() {
+    if (this.building) return;
+    if (this.dirty) await this.saveArchitecture();
+    assert(!this.dirty, "Save the architecture before building its NET scene.");
+    this.building = true;
+    this.render(false, { focus: false });
+    try {
+      const { scene, rebuilt } = await this.runtime.scenes.build(this.architecture);
+      ui.notifications.info(rebuilt ? `Rebuilt the NET scene "${scene.name}" from the graph.` : `Built the NET scene "${scene.name}" in the "${SCENE_FOLDER}" scene folder.`);
+    } finally {
+      this.building = false;
+      this.render(false, { focus: false });
+    }
   }
   activateListeners(html) {
     super.activateListeners(html);
@@ -217,6 +237,12 @@ export class ArchitectureEditor extends NETApplication {
         return;
       case "export":
         downloadArchitecture(a);
+        return;
+      case "build-scene":
+        await this.buildScene();
+        return;
+      case "view-scene":
+        await this.runtime.scenes.find(a.id)?.view();
         return;
       case "sync-native":
         await this.runtime.adapter.syncNative(a);
