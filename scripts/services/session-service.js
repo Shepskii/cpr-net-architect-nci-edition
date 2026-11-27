@@ -1,12 +1,14 @@
 import { MAX_RUNNERS, ensureRunners, syncRunner, selectRunner } from "./runner-state.js";
 import { ID, uid, clone, assert, setting, moduleActive, requireGM, log, optionalDocument, escapeHTML } from "../constants.js";
 import { jackInRefusal, linkedArchitectureId, footprint, gridOf, canSeeAccessPoint, SCENE_TOOLS } from "./access-point-rules.js";
-import { authority } from "./socket-service.js";
+import { authority, REQUEST_TIMEOUT } from "./socket-service.js";
 import { canRun, canView, getVisibleSessionStateForUser } from "./permission-service.js";
 import { neighbors } from "../graph/graph-layout.js";
 import { NetCombatService } from "./net-combat-service.js";
 import { NetParticipantService } from "./net-participant-service.js";
 import { runEvents, fireRunHooks } from "./run-hooks.js";
+/** How long the GM's jack-in approval stays open, in ms: it closes as declined before the player's request times out. */
+export const APPROVAL_TIMEOUT = REQUEST_TIMEOUT - 20000;
 const add = (array, id) => {
   if (!array.includes(id)) array.push(id);
 };
@@ -23,6 +25,7 @@ export class SessionService {
     this.participants = new NetParticipantService(this);
     this.queue = Promise.resolve();
     this.pendingRolls = new Map();
+    this.approvalTimeout = APPROVAL_TIMEOUT;
   }
   get pendingRoll() { return this.pendingRolls.get(this.session?.runner.userId); }
   set pendingRoll(value) {
@@ -73,7 +76,11 @@ export class SessionService {
   async jackInAt(user, req) {
     assert(this.isAuthority(), "No authoritative GM.");
     const { architecture, actor } = await this.accessPointCheck(user, req);
-    if (!user.isGM && setting("approveJackIn")) assert(await this.askJackIn(user, actor, architecture), "The GM declined your jack in.");
+    if (!user.isGM && setting("approveJackIn")) {
+      const approved = await this.askJackIn(user, actor, architecture);
+      assert(approved !== null, "The GM did not answer your jack in in time.");
+      assert(approved, "The GM declined your jack in.");
+    }
     const task = this.queue.then(async () => {
       // Checked again: the world may have moved on while the GM decided.
       const { runnerToken } = await this.accessPointCheck(user, req);
@@ -82,15 +89,26 @@ export class SessionService {
     this.queue = task.catch(error => log.debug("Jack in rejected", error.message));
     return task;
   }
+  /** The GM's answer: true to approve, false to decline, or null when the prompt timed out and was closed. */
   async askJackIn(user, actor, architecture) {
-    const approved = await foundry.applications.api.DialogV2.confirm({
+    const id = `neta-jack-in-${uid()}`;
+    let timer;
+    const expired = new Promise(resolve => {
+      timer = setTimeout(() => resolve(null), this.approvalTimeout);
+    });
+    const answer = foundry.applications.api.DialogV2.confirm({
+      id,
       window: { title: "NET Architect: Jack in" },
       content: `<p><strong>${escapeHTML(user.name)}</strong> wants to jack in <strong>${escapeHTML(actor.name)}</strong> to <strong>${escapeHTML(architecture.name)}</strong>.</p>`,
       yes: { label: "Approve" },
       no: { label: "Decline" },
       rejectClose: false
-    });
-    return approved === true;
+    }).then(approved => approved === true);
+    const approved = await Promise.race([answer, expired]);
+    clearTimeout(timer);
+    // Too late: close the prompt, so a late Approve can't start a run the player was told failed.
+    if (approved === null) await foundry.applications.instances?.get(id)?.close();
+    return approved;
   }
   async start(architectureId, actorUuid, {
     userId,

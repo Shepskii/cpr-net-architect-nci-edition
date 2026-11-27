@@ -1,5 +1,7 @@
 import { ID, uid, assert, log } from "../constants.js";
 import { fireRunHooks } from "./run-hooks.js";
+/** How long a request to the authority waits for its reply, in ms. */
+export const REQUEST_TIMEOUT = 120000;
 const enc = new TextEncoder(),
   dec = new TextDecoder();
 const b64 = bytes => {
@@ -178,7 +180,7 @@ export class SocketService {
       const timer = setTimeout(() => {
         this.pending.delete(requestId);
         reject(new Error("GM request timed out. Reopen the view to synchronize before retrying."));
-      }, 120000);
+      }, REQUEST_TIMEOUT);
       this.pending.set(requestId, {
         resolve,
         reject,

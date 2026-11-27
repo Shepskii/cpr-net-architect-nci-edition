@@ -147,6 +147,27 @@ test("a run started while the GM was deciding refuses the approved jack in", asy
   await assert.rejects(asking, /already active/);
 });
 
+test("an approval the GM leaves unanswered closes as declined before the player's request times out, and a late Approve starts nothing", async () => {
+  const { REQUEST_TIMEOUT } = await import("../scripts/services/socket-service.js");
+  const { APPROVAL_TIMEOUT } = await import("../scripts/services/session-service.js");
+  assert.ok(APPROVAL_TIMEOUT < REQUEST_TIMEOUT, "the prompt gives up first");
+  const f = fixture({ approve: true });
+  f.service.approvalTimeout = 20;
+  const open = new Map();
+  let decide;
+  globalThis.foundry.applications.instances = open;
+  // As Foundry's DialogV2 does: the prompt lives under its id until closed, and closing it answers null.
+  globalThis.foundry.applications.api.DialogV2.confirm = config => new Promise(resolve => {
+    decide = resolve;
+    open.set(config.id, { close: async () => { open.delete(config.id); resolve(null); } });
+  });
+  await assert.rejects(f.jackIn(), /GM did not answer/);
+  assert.equal(open.size, 0, "the prompt was closed");
+  decide(true);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(f.service.session, null);
+});
+
 test("a GM jacking in a player's Netrunner needs no approval and the run goes to the owning player", async () => {
   const f = fixture({ approve: true });
   await f.jackIn(f.gm);
