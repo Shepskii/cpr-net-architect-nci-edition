@@ -1,0 +1,51 @@
+{
+  "id": "cpr-net-architect",
+  "title": "NET Architect",
+  "description": "Interactive, synchronized Cyberpunk RED NET Architectures with private discovery and virtual NET movement.",
+  "version": "0.6.1",
+  "authors": [
+    {
+      "name": "NET Architect contributors"
+    }
+  ],
+  "compatibility": {
+    "minimum": "12",
+    "verified": "12.343",
+    "maximum": "12"
+  },
+  "relationships": {
+    "systems": [
+      {
+        "id": "cyberpunk-red-core",
+        "type": "system",
+        "compatibility": {
+          "minimum": "v0.92.4",
+          "maximum": "v0.92.4"
+        }
+      }
+    ]
+  },
+  "esmodules": [
+    "scripts/main.js"
+  ],
+  "styles": [
+    "styles/base.css",
+    "styles/red-theme.css",
+    "styles/2077-theme.css",
+    "styles/animations.css"
+  ],
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    }
+  ],
+  "socket": true,
+  "license": "LICENSE",
+  "url": "https://github.com/SleepingM4n/cpr-net-architect",
+  "readme": "https://github.com/SleepingM4n/cpr-net-architect/blob/main/README.md",
+  "bugs": "https://github.com/SleepingM4n/cpr-net-architect/issues",
+  "manifest": "https://github.com/SleepingM4n/cpr-net-architect/releases/latest/download/module.json",
+  "download": "https://github.com/SleepingM4n/cpr-net-architect/releases/download/v0.6.1/cpr-net-architect-0.6.1.zip"
+}
