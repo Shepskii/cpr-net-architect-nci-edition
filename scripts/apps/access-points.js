@@ -171,6 +171,11 @@ function decorateHUD(runtime, hud, html) {
     column.append(icon);
   }
   if (game.user.isGM) column.append(hudIcon("fa-plug", linked ? "Access point: change or remove its architecture" : "Make access point", () => linkArchitecture(runtime, token)));
+  // Pneuma's Scene Tools hides every HUD icon but its own on its access points (on the GM's HUD), in a renderTokenHUD
+  // hook that runs after this one. Show this module's icons again once all the hooks have run.
+  setTimeout(() => {
+    for (const icon of root.querySelectorAll(".neta-ap-icon")) icon.hidden = false;
+  }, 0);
 }
 
 /** The GM links the token to an architecture, changes it, or removes the link. */
