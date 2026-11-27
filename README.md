@@ -2,6 +2,47 @@
 
 A fork of [NET Architect](https://github.com/SleepingM4n/cpr-net-architect) 0.6.1 by NET Architect contributors (MIT), for use with Night City Investments. It installs alongside the original under its own id, `cpr-net-architect-nci-edition`, with its own settings, flags, socket and private pack. Everything below is the original module's documentation unless it says otherwise; the full README for this edition comes with v1.0.0.
 
+## For module authors: run hooks and live run items
+
+This edition adds hooks and an API call so another module can follow a run and add to it without reading the saved session. The original API (`startNetrun`, `getActiveSession` and the rest, see the [reference](docs/REFERENCE.md#api-and-hooks)) is unchanged.
+
+### Hooks
+
+The authoritative GM fires these after it saves a change to the run, and sends them to every other connected client, which fires them too. Each fires once per change; reloading or a GM handover does not fire them again. Payloads are plain data except `item`.
+
+| Hook | When | Payload |
+| --- | --- | --- |
+| `cprNetArchitectNci.runStarted` | A run starts, and again for each player Netrunner the GM adds to it later (same `sessionId`). | `{ sessionId, architectureId, actorUuid, userId }` |
+| `cprNetArchitectNci.itemTaken` | A runner takes an item from a node. | `{ sessionId, nodeId, attachmentId, sourceUuid, itemUuid, actorUuid, userId, item }` |
+| `cprNetArchitectNci.runnerLeft` | A runner jacks out, or is still in the run when it ends. With several runners it fires for each. | `{ sessionId, actorUuid, userId, failedNodeIds, compromisedNodeIds, itemsTaken }` |
+| `cprNetArchitectNci.runEnded` | The run ends. Fires once, after any `runnerLeft`. | `{ sessionId }` |
+
+- `actorUuid` and `userId` are the runner's Actor and player.
+- `sourceUuid` is the Item attached to the node. `itemUuid` is the copy created on the runner's Actor, and `item` is that Item, resolved on each client (`null` if it can't be found there).
+- `failedNodeIds` are the nodes this runner failed. `compromisedNodeIds` are the run's compromised nodes, which the run shares between runners.
+- `itemsTaken` lists what this runner took: `[{ nodeId, attachmentId, sourceUuid, itemUuid }]`.
+
+```js
+Hooks.on("cprNetArchitectNci.runnerLeft", ({ sessionId, actorUuid, failedNodeIds, itemsTaken }) => {
+  // settle your side of the run
+});
+```
+
+### Adding an item to the live run
+
+A run works on a copy of the architecture made when it starts. To add loot after that:
+
+```js
+const net = game.modules.get("cpr-net-architect-nci-edition").api;
+const attachmentId = await net.addRunItem(nodeId, itemUuid, { visible: true });
+```
+
+- **Where it goes:** the Item is attached to that node in the live run only. The saved architecture is unchanged.
+- **Who sees it:** `visible: true` shows it to the runner, like a Player-visible attachment. The default, `false`, keeps it GM-only. A player also needs at least Limited permission on the Item to see and take it.
+- **Taking it:** it is taken like any other attachment, and fires `itemTaken`.
+- **Refusals:** the call must run on the authoritative GM's client (the lowest connected GM user ID) during a run. Otherwise it throws with a clear message, as it does for an unknown node or a uuid that isn't an Item.
+- **Result:** it resolves to the new attachment's id.
+
 **New in 0.6.1:** Jack Out removes the player from the runner roster and frees their slot. They become a read-only observer until the GM adds them again. See the [Jack Out guide](docs/LOCAL-TEST-0.6.1.md).
 
 **New in 0.6.0:** up to six player Netrunners in one Architecture, each with independent movement, discovery, Programs and rolls. Use **Add Player Netrunner** and **Switch Netrunner** in the live view. See the [multi-player guide](docs/LOCAL-TEST-0.6.0.md).

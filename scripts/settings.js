@@ -1,5 +1,5 @@
 import { ID } from "./constants.js";
-export function registerSettings() {
+export function registerSettings({ copyFromUpstream } = {}) {
   game.settings.register(ID, "httpCompatibility", {
     name: "NETA.settings.httpCompatibility",
     hint: "NETA.settings.httpCompatibilityHint",
@@ -27,6 +27,13 @@ export function registerSettings() {
     type: Boolean,
     default: true,
     restricted: true
+  });
+  // Set once the first-load copy of NET Architect's architectures has run (ticket 03).
+  game.settings.register(ID, "takenOver", {
+    scope: "world",
+    config: false,
+    type: Boolean,
+    default: false
   });
   const fields = {
     defaultTheme: ["world", String, "red", {
@@ -79,5 +86,19 @@ export function registerSettings() {
         step: 0.1
       }
     } : {})
+  });
+  // A settings button, not a window: the menu's app runs the copy instead of rendering.
+  game.settings.registerMenu(ID, "copyFromUpstream", {
+    name: "NETA.settings.copyFromUpstream",
+    label: "NETA.settings.copyFromUpstreamLabel",
+    hint: "NETA.settings.copyFromUpstreamHint",
+    icon: "fas fa-file-import",
+    restricted: true,
+    type: class CopyFromUpstream extends foundry.applications.api.ApplicationV2 {
+      async render() {
+        await copyFromUpstream?.();
+        return this;
+      }
+    }
   });
 }

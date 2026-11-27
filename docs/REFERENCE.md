@@ -87,6 +87,7 @@ await net.startNetrun(architectureId, actorUuid, {
 });                                                     // authoritative GM
 await net.endNetrun();                                  // runner or GM
 net.getActiveSession();                                 // clone of caller's permitted state
+await net.addRunItem(nodeId, itemUuid, { visible });    // authoritative GM; live run only (NCI Edition)
 await net.revealNode(nodeId);                           // GM
 await net.moveRunner(nodeId);                           // GM override
 await net.importArchitecture(jsonObjectOrString);        // GM; new ID, approvals cleared
@@ -102,6 +103,8 @@ await net.jackIn(token);                                // access point token, d
 The GM links any token to an architecture with the plug icon on its token HUD, and changes or removes the link there too. A player with their Netrunner selected right-clicks a visible access point, even one they don't own, and chooses **Jack in** (the network icon). The icon is greyed out with its reason when a check fails. The run starts for the Netrunner's actor and the player's user.
 
 Custom hooks execute on the authoritative GM and contain full state: `cprNetArchitectJackIn(session)`, `cprNetArchitectNodeRevealed(session,node)`, `cprNetArchitectControlActivated(session,node,action)`, and `cprNetArchitectJackOut(session)`. Integration modules must not forward full hook payloads to players. As with Foundry hooks generally, callbacks should not mutate supplied objects or throw.
+
+NCI Edition adds `cprNetArchitectNci.runStarted`, `.runnerLeft`, `.runEnded` and `.itemTaken`, fired on every client with small payloads. See the README's section for module authors.
 
 ## Validation and limitations
 

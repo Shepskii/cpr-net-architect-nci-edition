@@ -1,4 +1,5 @@
 import { ID, uid, assert, log } from "../constants.js";
+import { fireRunHooks } from "./run-hooks.js";
 const enc = new TextEncoder(),
   dec = new TextDecoder();
 const b64 = bytes => {
@@ -157,6 +158,7 @@ export class SocketService {
       assert(from === authority()?.id, "Only the active authority can send state or replies.");
       if (body.kind === "state") await this.onState(body.state, body.open);
       if (body.kind === "chat") await this.onChat?.(body.card);
+      if (body.kind === "hooks") await fireRunHooks(body.events);
       if (body.kind === "reply") {
         const pending = this.pending.get(body.requestId);
         if (pending) {
@@ -191,6 +193,13 @@ export class SocketService {
         this.pending.delete(requestId);
         reject(error);
       });
+    });
+  }
+  /** Deliver run hook events (see run-hooks.js) to another client, which fires them there. */
+  async hooks(user, events) {
+    await this.send(user.id, {
+      kind: "hooks",
+      events
     });
   }
   async state(user, state, open = false) {
