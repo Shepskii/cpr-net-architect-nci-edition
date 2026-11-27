@@ -1,5 +1,6 @@
 import { MAX_RUNNERS, ensureRunners, syncRunner, selectRunner } from "./runner-state.js";
-import { ID, uid, clone, assert, setting, requireGM, log, optionalDocument } from "../constants.js";
+import { ID, uid, clone, assert, setting, requireGM, log, optionalDocument, escapeHTML } from "../constants.js";
+import { jackInRefusal, linkedArchitectureId, footprint, gridOf } from "./access-point-rules.js";
 import { authority } from "./socket-service.js";
 import { canRun, canView, getVisibleSessionStateForUser } from "./permission-service.js";
 import { neighbors } from "../graph/graph-layout.js";
@@ -44,16 +45,60 @@ export class SessionService {
     }
   }
   request(user, request) {
+    // The GM's approval can take a while: ask it outside the queue so it never holds up other requests.
+    if (request?.action === "accessPoint") return this.jackInAt(user, request);
     const task = this.queue.then(() => this.handle(user, request));
     this.queue = task.catch(error => log.debug("Request rejected", error.message));
     return task;
+  }
+  /** The access point checks on the authority, which never trusts the asking client's own checks. */
+  async accessPointCheck(user, { tokenUuid, runnerTokenUuid }) {
+    const accessPoint = await optionalDocument(tokenUuid);
+    const architectureId = accessPoint?.documentName === "Token" ? linkedArchitectureId(accessPoint) : null;
+    assert(architectureId, "This token is not an access point.");
+    assert(user.isGM || !accessPoint.hidden, "You cannot see that access point.");
+    const runnerToken = await optionalDocument(runnerTokenUuid);
+    const actor = runnerToken?.documentName === "Token" ? runnerToken.actor : null;
+    const netrunner = actor && actor.testUserPermission(user, "OWNER") && this.adapter.qualifies(actor);
+    const refusal = jackInRefusal({
+      runner: netrunner ? footprint(runnerToken) : null,
+      accessPoint: footprint(accessPoint),
+      grid: gridOf(accessPoint),
+      reach: Number(setting("accessPointReach")) || 0,
+      runActive: !!this.session
+    });
+    assert(!refusal, refusal);
+    return { architecture: this.store.get(architectureId), actor, runnerToken };
+  }
+  async jackInAt(user, req) {
+    assert(this.isAuthority(), "No authoritative GM.");
+    const { architecture, actor } = await this.accessPointCheck(user, req);
+    if (!user.isGM && setting("approveJackIn")) assert(await this.askJackIn(user, actor, architecture), "The GM declined your jack in.");
+    const task = this.queue.then(async () => {
+      // Checked again: the world may have moved on while the GM decided.
+      const { runnerToken } = await this.accessPointCheck(user, req);
+      await this.start(architecture.id, actor.uuid, { userId: user.isGM ? undefined : user.id, tokenUuid: runnerToken.uuid });
+    });
+    this.queue = task.catch(error => log.debug("Jack in rejected", error.message));
+    return task;
+  }
+  async askJackIn(user, actor, architecture) {
+    const approved = await foundry.applications.api.DialogV2.confirm({
+      window: { title: "NET Architect: Jack in" },
+      content: `<p><strong>${escapeHTML(user.name)}</strong> wants to jack in <strong>${escapeHTML(actor.name)}</strong> to <strong>${escapeHTML(architecture.name)}</strong>.</p>`,
+      yes: { label: "Approve" },
+      no: { label: "Decline" },
+      rejectClose: false
+    });
+    return approved === true;
   }
   async start(architectureId, actorUuid, {
     userId,
     deckId,
     override = false,
     observers = [],
-    actions = 0
+    actions = 0,
+    tokenUuid = null
   } = {}) {
     requireGM();
     assert(this.isAuthority(), "Start from the authoritative GM's client (lowest connected GM user ID).");
@@ -73,7 +118,7 @@ export class SessionService {
       runner: {
         actorUuid,
         userId: user.id,
-        physicalTokenUuid: canvas.tokens?.controlled.find(t => t.actor?.uuid === actorUuid)?.document.uuid ?? null,
+        physicalTokenUuid: tokenUuid ?? canvas.tokens?.controlled.find(t => t.actor?.uuid === actorUuid)?.document.uuid ?? null,
         profile: this.adapter.profile(actor, deckId)
       },
       override,

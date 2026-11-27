@@ -11,9 +11,11 @@ import { ArchitectureManager } from "./apps/architecture-manager.js";
 import { ArchitectureEditor } from "./apps/architecture-editor.js";
 import { NetrunApp } from "./apps/netrun-app.js";
 import { buildAPI } from "./api.js";
+import { registerAccessPoints } from "./apps/access-points.js";
 let runtime;
 Hooks.once("init", () => {
   registerSettings({ copyFromUpstream: () => runtime?.copyFromUpstream ? runtime.copyFromUpstream() : ui.notifications.warn("NET Architect is still connecting.") });
+  registerAccessPoints(() => runtime);
 });
 /** Tells the GM what a copy from NET Architect brought over. */
 function reportCopy({ copied, failed }) {
