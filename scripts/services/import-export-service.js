@@ -45,14 +45,15 @@ export function makeNode(type = "custom", x = 80, y = 80) {
     }
   };
 }
-export function makeArchitecture(name = "Night City Datafort", theme = "red") {
+export function makeArchitecture(name = "Night City Datafort") {
   const entry = makeNode("access");
   return {
     module: ID,
     schemaVersion: VERSION,
     id: uid(),
     name: String(name ?? "").trim().slice(0, 160) || "Night City Datafort",
-    theme,
+    // No longer chosen or shown (one look); kept so architectures stay readable by older copies.
+    theme: "red",
     entryNodeId: entry.id,
     nodes: [entry],
     edges: [],

@@ -94,6 +94,7 @@ export class SessionService {
       timer = setTimeout(() => resolve(null), this.approvalTimeout);
     });
     const answer = foundry.applications.api.DialogV2.confirm({
+      classes: ["neta-dialog"],
       id,
       window: { title: "NET Architect: Jack in" },
       content: `<p><strong>${escapeHTML(user.name)}</strong> wants to jack in <strong>${escapeHTML(actor.name)}</strong> to <strong>${escapeHTML(architecture.name)}</strong>.</p>`,
@@ -599,6 +600,7 @@ export class SessionService {
         if (c.requireApproval && !gm && !completedResult) {
           assert(await Dialog.confirm({
             title: "Approve NET attempt",
+            options: { classes: ["neta-dialog"] },
             content: "<p>Allow the Netrunner to attempt the selected node?</p>"
           }), "GM declined this attempt.");
         }

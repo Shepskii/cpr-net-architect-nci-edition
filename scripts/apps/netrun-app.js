@@ -25,7 +25,7 @@ export class NetrunApp extends NETApplication {
   async getData() {
     const s = this.runtime.view;
     if (!s) return {
-      body: '<div class="neta-shell neta-theme-red"><div class="neta-empty"><h2>SESSION TERMINATED</h2><p>Your physical Token remains on the tactical Scene.</p></div></div>'
+      body: '<div class="neta-shell"><div class="neta-empty"><h2>SESSION TERMINATED</h2><p>Your physical Token remains on the tactical Scene.</p></div></div>'
     };
     const gm = s.role === "gm",
       runner = s.role === "runner",
@@ -56,7 +56,7 @@ export class NetrunApp extends NETApplication {
     }
     const ice = Object.values(s.iceStates ?? {}).filter(x => x.rezzed && (gm || x.visible !== false)).map(x => `<p class="neta-ice-alert">▲ ${e(x.name)} / REZZED</p>`).join("");
     return {
-      body: `<div class="neta-shell neta-theme-${a.theme}"><header class="neta-header"><div><span class="neta-kicker">${gm ? "GM CONTROL" : runner ? "NEURAL LINK" : "OBSERVER FEED"} / ${s.status === "login" ? "SECURE CONNECTION" : "JACKED IN"}</span><h2>${e(a.name)}</h2></div><div class="neta-toolbar">${b("sidebar", this.collapsed ? "Show Sidebar" : "Collapse Sidebar")}${b("fit", "Fit")}${b("net-combat", "NET COMBAT")}${gm ? b("renameRun", "Rename Architecture") + b("broadcast", "SHOW TO PLAYERS") + b("reset", "RESET NETRUN") : ""}${gm || runner ? b("end", gm ? "END NETRUN" : "JACK OUT") : b("stop", "STOP VIEWING")}</div></header>${runnerControls(s)}${s.status === "login" ? loginView(s) : `<main class="neta-main"><aside class="neta-run-sidebar" ${this.collapsed ? "hidden" : ""}>${sidebar}${ice}</aside>${renderGraph(a, {
+      body: `<div class="neta-shell"><header class="neta-header"><div><span class="neta-kicker">${gm ? "GM CONTROL" : runner ? "NEURAL LINK" : "OBSERVER FEED"} / ${s.status === "login" ? "SECURE CONNECTION" : "JACKED IN"}</span><h2>${e(a.name)}</h2></div><div class="neta-toolbar">${b("sidebar", this.collapsed ? "Show Sidebar" : "Collapse Sidebar")}${b("fit", "Fit")}${b("net-combat", "NET COMBAT")}${gm ? b("renameRun", "Rename Architecture") + b("broadcast", "SHOW TO PLAYERS") + b("reset", "RESET NETRUN") : ""}${gm || runner ? b("end", gm ? "END NETRUN" : "JACK OUT") : b("stop", "STOP VIEWING")}</div></header>${runnerControls(s)}${s.status === "login" ? loginView(s) : `<main class="neta-main"><aside class="neta-run-sidebar" ${this.collapsed ? "hidden" : ""}>${sidebar}${ice}</aside>${renderGraph(a, {
         selected: this.selected,
         current: s.currentNodeId,
         previous: s.previousNodeId,
@@ -168,6 +168,7 @@ export class NetrunApp extends NETApplication {
     if (action === "end") {
       if (setting("confirmJackOut") && !(await Dialog.confirm({
         title: "JACK OUT?",
+        options: { classes: ["neta-dialog"] },
         content: s.role === "gm" ? "<p>End the NETRUN for everyone?</p>" : "<p>Your Netrunner will be removed from this run. You can watch as an observer, but the GM must add you again before you can Jack In.</p>",
         yes: () => true,
         no: () => false
@@ -177,6 +178,7 @@ export class NetrunApp extends NETApplication {
     }
     if (action === "reset" && !(await Dialog.confirm({
       title: "Reset NETRUN",
+      options: { classes: ["neta-dialog"] },
       content: "<p>Reset discovery and return to the login screen?</p>"
     }))) return;
     if (action === "broadcast") {

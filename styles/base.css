@@ -1,23 +1,359 @@
-.neta-window .window-content{padding:0;background:#080a0f;overflow:hidden;color:#eceef4}.neta-window{min-width:720px;min-height:480px}.neta-shell{--neta-accent:#ff3653;--neta-secondary:#76e7dd;--neta-panel:#11151d;--neta-dim:#939dab;--neta-line:#303845;--neta-text:#edf0f5;display:flex;flex-direction:column;height:100%;position:relative;background:radial-gradient(ellipse at 70% 10%,#22263270,transparent 60%),#090c12;color:var(--neta-text);font:calc(12px * var(--neta-scale,1))/1.45 Consolas,'Courier New',monospace;isolation:isolate}.neta-shell *{box-sizing:border-box}.neta-header{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px 25px;border-bottom:1px solid var(--neta-accent);background:#0c1019}.neta-header h2{font-size:24px;letter-spacing:2px;margin:4px 0 0;color:var(--neta-text);border:0;font-family:inherit;font-weight:800}.neta-kicker{font-size:10px;letter-spacing:2px;color:var(--neta-accent)}.neta-badge{padding:7px 11px;border:1px solid var(--neta-accent);color:var(--neta-accent);white-space:nowrap}.neta-toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.neta-shell button{font:inherit;background:#171c27;color:var(--neta-text);border:1px solid #414a59;border-radius:0;box-shadow:none;line-height:1.3;padding:8px 10px;margin:0;width:auto;cursor:pointer;transition:background .15s,border-color .15s}.neta-shell button:hover,.neta-shell button:focus-visible{border-color:var(--neta-accent);background:#343342;box-shadow:none;outline:1px solid var(--neta-accent);outline-offset:2px}.neta-shell button:disabled{opacity:.45;cursor:wait}.neta-shell button[data-action="start"],.neta-shell button[data-action="save"],.neta-shell button[data-action="jackIn"]{background:var(--neta-accent);color:#080a0f;font-weight:800}.neta-shell button[data-action="end"]{border-color:var(--neta-accent);color:var(--neta-accent)}.neta-shell input,.neta-shell select,.neta-shell textarea{font:inherit;color:var(--neta-text);background:#090d15;border:1px solid #3a4454;border-radius:0;width:100%;padding:6px;height:auto;min-height:29px}.neta-shell select option{background:#11151d;color:#eee}.neta-shell label{display:block;margin:8px 0;color:var(--neta-dim)}.neta-shell textarea{min-height:65px;resize:vertical}.neta-shell .neta-check{display:flex;align-items:center;gap:8px}.neta-shell [type="checkbox"]{width:16px;min-height:16px;margin:0;accent-color:var(--neta-accent)}.neta-shell [type="color"]{padding:2px}.neta-shell h3{font:700 15px/1.4 inherit;border:0;color:var(--neta-text)}.neta-shell h4{font-size:10px;letter-spacing:2px;border-bottom:1px solid #394453;padding-bottom:9px;margin-top:22px;color:var(--neta-accent)}.neta-main{display:flex;flex:1;min-height:0;overflow:hidden}.neta-inspector{width:285px;flex:0 0 285px;background:#111720;border-left:1px solid #303a4a;padding:18px;overflow:auto}.neta-inspector ul{list-style:none;padding:0}.neta-inspector li{padding:8px 0;border-bottom:1px solid #2b3441;overflow-wrap:anywhere}.neta-inspector li button{font-size:10px;padding:5px;margin:3px 3px 0 0}.neta-inspector small{display:block;color:var(--neta-dim)}.neta-muted{color:var(--neta-dim);font-size:11px}.neta-shell footer{padding:11px 24px;border-top:1px solid #354052;letter-spacing:1px;color:var(--neta-dim);font-size:10px}.neta-library-tools{padding:16px 24px}.neta-library-tools .neta-search{max-width:250px;margin-left:auto}.neta-library-tools .neta-sort{max-width:160px}.neta-library{padding:10px 24px 24px;display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:18px;align-content:start;overflow:auto;flex:1}.neta-library-card{border:1px solid #344052;border-top:3px solid var(--neta-accent);padding:22px;background:linear-gradient(135deg,#1a202b,#10141d);min-height:190px}.neta-library-card h3{font-size:21px;margin:14px 0;word-break:break-word}.neta-library-card p{color:var(--neta-dim);font-size:10px;letter-spacing:1px}.neta-library-card .neta-toolbar{margin-top:22px}.neta-library-card button{font-size:10px}.neta-empty{padding:70px 30px;margin:auto;text-align:center;color:var(--neta-dim)}.neta-viewport{flex:1;position:relative;overflow:hidden;min-width:120px;background-image:radial-gradient(#334151 1px,transparent 1px);background-size:24px 24px;touch-action:none}.neta-world{position:absolute;left:0;top:0;transform-origin:0 0;width:1px;height:1px}.neta-connections{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}.neta-path{fill:none;stroke:#55657b;stroke-width:2}.neta-path.available{stroke:var(--neta-secondary);stroke-width:3;stroke-dasharray:9 7}.neta-path.active{stroke:#5afaac;stroke-width:4;stroke-dasharray:10 5}.neta-path.locked{stroke:#ff3959}.neta-path.compromised{stroke:#e5ae45}.neta-shell .neta-node{position:absolute;display:flex;flex-direction:column;justify-content:center;text-align:left;gap:7px;width:200px;height:112px;padding:14px 17px;background:#161e2a;border:1px solid var(--node-color,#556075);border-left:4px solid var(--node-color,var(--neta-accent));box-shadow:0 8px 24px #0007}.neta-node strong{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:168px}.neta-node-type{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--neta-secondary)}.neta-node-meta{font-size:9px;color:var(--neta-dim)}.neta-shell .neta-node.selected{outline:2px solid var(--neta-accent);outline-offset:5px}.neta-shell .neta-node.current{background:#12352f;border-color:#63fbb8}.neta-shell .neta-node.previous{border-bottom-color:#5cf4b6}.neta-shell .neta-node.cleared .neta-node-meta{color:#6ae8ac}.neta-shell .neta-node.compromised{border-right:4px solid #e5ae45}.neta-shell .neta-node.unknown{background:repeating-linear-gradient(0deg,#151b2580,#151b2580 3px,#2b324480 4px);border-style:dashed;border-color:#61728b;color:#a5b3c9}.neta-map-hint{position:absolute;bottom:12px;left:14px;font-size:8px;color:#91a0b8;pointer-events:none;letter-spacing:1px}.neta-avatar{position:absolute;right:-18px;top:-22px;width:42px;height:42px;border:2px solid #63fbb8;border-radius:50%;object-fit:cover;background:#122}.neta-run-sidebar{padding:20px 15px;flex:0 0 210px;width:210px;background:#10151e;border-right:1px solid #303a4a;overflow:auto}.neta-runner>img{width:72px;height:72px;object-fit:cover;border:1px solid var(--neta-accent)}.neta-runner p{color:var(--neta-dim);font-size:11px}.neta-program{border-bottom:1px solid #313a47;padding:12px 0}.neta-program small{display:block;margin:5px 0;color:var(--neta-dim)}.neta-program button{font-size:9px;padding:5px}.neta-ice-alert{color:#ff685f;font-size:11px}.neta-feedback{position:absolute;bottom:46px;left:50%;transform:translateX(-50%);padding:6px 14px;color:var(--neta-secondary);background:#090e17e8;pointer-events:none;max-width:60%;font-size:11px;border:1px solid #394553}.neta-feedback:empty{display:none}.neta-login{margin:auto;padding:35px;max-width:580px;width:100%;overflow:auto}.neta-login h1{font:900 54px/1.05 Consolas,monospace;letter-spacing:-2px;color:var(--neta-accent);border:0;margin:20px 0}.neta-login-log{border-left:2px solid var(--neta-secondary);padding-left:17px;color:var(--neta-secondary);font-size:11px}.neta-login-log p{margin:4px 0}.neta-identity{display:flex;gap:20px;margin:25px 0;align-items:center}.neta-identity img{width:80px;height:80px;object-fit:cover;border:1px solid var(--neta-accent)}.neta-identity p{margin:4px 0;color:var(--neta-dim)}.neta-identity b{color:var(--neta-text)}.neta-login .neta-jack-in{width:100%;padding:15px;font-size:17px;letter-spacing:3px}.neta-form{display:grid;gap:10px}.neta-form label{display:block}.neta-form label input:not([type="checkbox"]),.neta-form select{width:100%;display:block;margin-top:5px}.neta-form .neta-check{display:flex;align-items:center;gap:8px}.neta-shell [hidden]{display:none!important}@media(max-width:900px){.neta-run-sidebar{flex-basis:170px;width:170px}.neta-inspector{flex-basis:230px;width:230px}.neta-header{padding:15px}.neta-header h2{font-size:18px}}
-.neta-journal-reader { margin-top: 16px; padding: 12px; border: 1px solid var(--neta-accent, #d93649); overflow-wrap: anywhere; }
+/*
+ * NET Architect (NCI Edition): one look, Night City Investments' (night-city-investments/styles/night-city-investments.css).
+ * Every colour comes from the --neta-* tokens below, which take NCI's values. When a Pneuma's Visual Tools skin is on,
+ * the tokens follow its variables instead, as NCI's do (further down). Fonts are NCI's, not bundled here: Rajdhani for
+ * headings, kickers and tabs, Share Tech Mono for figures, monospace for the rest. Without NCI the fallbacks read fine.
+ */
+:is(.neta-window, .neta-dialog, .neta-chat-line) {
+  --neta-accent: #c8102e;
+  --neta-accent-bright: #ff2a44;
+  --neta-accent-dim: #5c121c;
+  --neta-accent-bg: #1a0a0d;
+  --neta-label: #d9606e;
+  --neta-rule: #ad2e32;
+  --neta-row: #1a1315;
+  --neta-row-alt: #271c20;
+  --neta-row-hover: #3d141d;
+  --neta-up: #3ddc84;
+  --neta-down: #ff6a4d;
+  --neta-warn: #ffb347;
+  --neta-tab-text: #d8d8d8;
+  --neta-tab-on: #ff8a96;
+  --neta-window: #0b0809;
+  --neta-glass: rgba(11, 8, 9, 0.88);
+  --neta-input: #120e0f;
+  --neta-text: #d8d8d8;
+  --neta-strong: #fff;
+  --neta-soft: #bbb;
+  --neta-subtle: #888;
+  --neta-faint: #777;
+  --neta-line: #1a1415;
+  --neta-sunken: #0e0a0b;
+  --neta-focus: rgba(255, 42, 68, 0.45);
+  --neta-active: var(--neta-accent-dim);
+  --neta-on-accent: #fff;
+  --neta-neutral-text: #7fb6e3;
+  /* The map's own parts. */
+  --neta-grid: #2a2023;
+  --neta-path: #4a3a3e;
+  --neta-control-height: 30px;
+  --neta-heading-font: 'Rajdhani', 'Segoe UI', sans-serif;
+  --neta-figure-font: 'Share Tech Mono', monospace;
+}
+
+/*
+ * Matching Pneuma's Visual Tools: with its skin on, the tokens follow the variables it publishes on windows, exactly as
+ * NCI's do. Shades it has no name for are mixed from those it does, so they work on its light skins as on its dark ones.
+ */
+html:is([data-pvt-base], .pvt-custom-theme) :is(.neta-window, .neta-dialog) {
+  --neta-accent: var(--pvt-custom-main, var(--pvt-base-accent, var(--cpr-background-border)));
+  --neta-window: var(--cpr-background-window);
+  --neta-text: var(--cpr-text-normal);
+  --neta-input: var(--cpr-background-foundry-input);
+  --neta-row: var(--cpr-background-row-odd);
+  --neta-row-alt: var(--cpr-background-row-even);
+  --neta-subtle: var(--cpr-text-hint);
+  --neta-faint: var(--cpr-text-hint);
+  /* The skin's own pair for a selected tab: Pneuma Hub's is gold on dark, not on its bright accent. */
+  --neta-active: var(--cpr-background-tab-active, var(--neta-accent));
+  --neta-on-accent: var(--pvt-custom-on-main, var(--pvt-base-on-accent, #fff));
+  --neta-head-bg: var(--cpr-background-header, var(--neta-accent-bg));
+  --neta-head-text: var(--cpr-text-header, var(--neta-label));
+  --neta-up: color-mix(in srgb, var(--cpr-text-chat-success) 55%, var(--neta-text));
+  --neta-down: color-mix(in srgb, var(--cpr-text-chat-failure) 50%, var(--neta-text));
+}
+/* In Visual Tools' chat skin, a chat line takes the card's own colours (chat lines aren't windows, so the above can't reach them). */
+.chat-message.pneuma-chat-card .neta-chat-line {
+  --neta-accent: var(--pvt-accent, #c8102e);
+  --neta-window: var(--pvt-bg, #0b0809);
+  --neta-text: var(--pvt-ink, #d8d8d8);
+  --neta-row: var(--neta-window);
+  --neta-subtle: var(--pvt-muted, #888);
+  --neta-faint: var(--pvt-muted, #777);
+  --neta-up: color-mix(in srgb, var(--pvt-success, #3ddc84) 55%, var(--neta-text));
+  --neta-down: color-mix(in srgb, var(--pvt-failure, #ff6a4d) 50%, var(--neta-text));
+}
+html:is([data-pvt-base], .pvt-custom-theme) :is(.neta-window, .neta-dialog),
+.chat-message.pneuma-chat-card .neta-chat-line {
+  --neta-rule: var(--neta-accent);
+  --neta-accent-bright: color-mix(in srgb, var(--neta-accent) 70%, var(--neta-text));
+  --neta-accent-dim: color-mix(in srgb, var(--neta-accent) 45%, var(--neta-window));
+  --neta-accent-bg: color-mix(in srgb, var(--neta-accent) 10%, var(--neta-window));
+  --neta-label: color-mix(in srgb, var(--neta-accent) 60%, var(--neta-text));
+  --neta-row-hover: color-mix(in srgb, var(--neta-accent) 25%, var(--neta-row));
+  --neta-tab-text: var(--neta-text);
+  --neta-tab-on: var(--neta-label);
+  --neta-glass: color-mix(in srgb, var(--neta-window) 88%, transparent);
+  --neta-strong: var(--neta-text);
+  --neta-soft: color-mix(in srgb, var(--neta-text) 80%, var(--neta-window));
+  --neta-line: color-mix(in srgb, var(--neta-text) 12%, var(--neta-window));
+  --neta-sunken: color-mix(in srgb, var(--neta-text) 4%, var(--neta-window));
+  --neta-focus: color-mix(in srgb, var(--neta-accent) 45%, transparent);
+  --neta-warn: color-mix(in srgb, #d98e04 45%, var(--neta-text));
+  --neta-neutral-text: color-mix(in srgb, #4a8fc7 55%, var(--neta-text));
+  --neta-grid: color-mix(in srgb, var(--neta-text) 14%, var(--neta-window));
+  --neta-path: color-mix(in srgb, var(--neta-text) 30%, var(--neta-window));
+}
+/* Foundry's own dark table header and black text shadows, which only suit a dark window. */
+html:is([data-pvt-base], .pvt-custom-theme) :is(.neta-window, .neta-dialog) :is(h1, h2, h3, h4, th) { text-shadow: none; }
+html:is([data-pvt-base], .pvt-custom-theme) :is(.neta-window, .neta-dialog) table thead { background: var(--neta-head-bg); }
+html:is([data-pvt-base], .pvt-custom-theme) :is(.neta-window, .neta-dialog) table thead th { color: var(--neta-head-text); }
+
+/* The window. */
+.neta-window { min-width: 720px; min-height: 480px; }
+:is(.neta-window, .neta-dialog) .window-content {
+  padding: 0;
+  background: var(--neta-window);
+  color: var(--neta-text);
+  font-family: monospace;
+  overflow: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--neta-accent-dim) var(--neta-window);
+}
+.neta-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  position: relative;
+  background: var(--neta-window);
+  color: var(--neta-text);
+  font: calc(12px * var(--neta-scale, 1))/1.45 monospace;
+  isolation: isolate;
+  scrollbar-width: thin;
+  scrollbar-color: var(--neta-accent-dim) var(--neta-window);
+}
+.neta-shell * { box-sizing: border-box; }
+.neta-shell [hidden] { display: none !important; }
+
+/* Headings, kickers and the header strip. */
+.neta-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--neta-accent-dim);
+  background: var(--neta-accent-bg);
+}
+.neta-shell :is(h1, h2, h3, h4) { font-family: var(--neta-heading-font); border: 0; }
+.neta-header h2 { font-size: 26px; font-weight: 700; letter-spacing: 0.04em; line-height: 1.1; margin: 2px 0 0; color: var(--neta-accent-bright); text-transform: uppercase; }
+.neta-kicker { font: 600 12px/1.2 var(--neta-heading-font); letter-spacing: 0.12em; text-transform: uppercase; color: var(--neta-label); }
+.neta-badge { padding: 4px 10px; border: 1px solid var(--neta-accent-dim); color: var(--neta-label); white-space: nowrap; font: 13px var(--neta-figure-font); }
+.neta-shell h3 { font-size: 16px; font-weight: 700; line-height: 1.3; color: var(--neta-strong); border-bottom: 1px solid var(--neta-rule); padding-bottom: 2px; }
+.neta-shell h4 { font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--neta-label); border-bottom: 1px solid var(--neta-rule); padding-bottom: 4px; margin: 18px 0 8px; }
+.neta-muted { color: var(--neta-faint); font-size: 11px; }
+.neta-toolbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.neta-shell footer { padding: 8px 20px; border-top: 1px solid var(--neta-accent-dim); letter-spacing: 1px; color: var(--neta-subtle); font-size: 10px; }
+
+/* Buttons, entry fields and menus: one height, square corners, no shadow but the focus glow. Map nodes are buttons with a look of their own. */
+:is(.neta-shell, .neta-dialog .window-content) button:not(.neta-node) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  box-sizing: border-box;
+  height: var(--neta-control-height);
+  min-height: var(--neta-control-height);
+  width: auto;
+  margin: 0;
+  padding: 2px 10px;
+  font: inherit;
+  line-height: 1.4;
+  background: var(--neta-accent-bg) !important;
+  color: var(--neta-text) !important;
+  border: 1px solid var(--neta-accent-dim);
+  border-radius: 0;
+  box-shadow: none;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+:is(.neta-shell, .neta-dialog .window-content) button:not(.neta-node):hover { border-color: var(--neta-accent-bright); color: var(--neta-strong) !important; box-shadow: none; }
+:is(.neta-shell, .neta-dialog .window-content) button:not(.neta-node):focus-visible { outline: none; border-color: var(--neta-accent-bright); box-shadow: 0 0 4px var(--neta-focus); }
+:is(.neta-shell, .neta-dialog .window-content) button:disabled { opacity: 0.45; cursor: default; }
+/* The step that moves things on, and the one that ends them. */
+.neta-shell button:not(.neta-node):is([data-action="start"], [data-action="save"], [data-action="jackIn"]),
+.neta-dialog .window-content button:not(.neta-node):is(.default, [data-button="yes"], [data-action="yes"]) {
+  background: var(--neta-active) !important;
+  border-color: var(--neta-accent-bright);
+  color: var(--neta-on-accent) !important;
+  font-weight: 700;
+}
+.neta-shell button:not(.neta-node)[data-action="end"] { border-color: var(--neta-accent); }
+.neta-shell button:not(.neta-node)[data-action="end"]:hover { background: var(--neta-accent) !important; border-color: var(--neta-accent-bright); color: var(--neta-on-accent) !important; }
+
+:is(.neta-shell, .neta-dialog .window-content) :is(input, select, textarea) {
+  font: inherit;
+  width: 100%;
+  padding: 2px 6px;
+  height: auto;
+  min-height: 24px;
+  background: var(--neta-input) !important;
+  color: var(--neta-text) !important;
+  border: 1px solid var(--neta-accent-dim);
+  border-radius: 0;
+  box-shadow: none;
+}
+:is(.neta-shell, .neta-dialog .window-content) :is(select, input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="hidden"])) {
+  box-sizing: border-box;
+  height: var(--neta-control-height);
+  min-height: var(--neta-control-height);
+}
+:is(.neta-shell, .neta-dialog .window-content) :is(input, select, textarea):focus { outline: none; border-color: var(--neta-accent-bright); box-shadow: 0 0 4px var(--neta-focus); }
+:is(.neta-shell, .neta-dialog .window-content) select option { background: var(--neta-input); color: var(--neta-text); }
+:is(.neta-shell, .neta-dialog .window-content) [type="checkbox"] { width: 16px; height: 16px; min-height: 16px; margin: 0; accent-color: var(--neta-accent); }
+.neta-shell input[type="color"] { padding: 2px; height: var(--neta-control-height); cursor: pointer; }
+.neta-shell input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+.neta-shell input[type="color"]::-webkit-color-swatch { border: 0; border-radius: 0; }
+.neta-shell textarea { min-height: 65px; resize: vertical; }
+.neta-shell label { display: block; margin: 8px 0; color: var(--neta-label); }
+:is(.neta-shell, .neta-form) .neta-check { display: flex; align-items: center; gap: 8px; color: var(--neta-text); }
+
+/* Tables (a journal page in the reader, for one): the label red over two row shades. */
+:is(.neta-shell, .neta-dialog) table { width: 100%; border-collapse: collapse; margin-left: 0; margin-right: 0; background: none; border: 0; }
+:is(.neta-shell, .neta-dialog) th { text-align: left; color: var(--neta-label); font-weight: normal; border-bottom: 1px solid var(--neta-accent-dim); padding: 4px 6px; }
+:is(.neta-shell, .neta-dialog) td { padding: 4px 6px; border-bottom: 1px solid var(--neta-line); }
+:is(.neta-shell, .neta-dialog) tbody > tr { background: var(--neta-row); }
+:is(.neta-shell, .neta-dialog) tbody > tr:nth-child(even) { background: var(--neta-row-alt); }
+
+/* Folding sections, such as a node's attachments. */
+.neta-shell details > summary { cursor: pointer; font: 600 13px var(--neta-heading-font); letter-spacing: 0.08em; text-transform: uppercase; color: var(--neta-label); }
+
+/* Dialogs: forms and confirmations in the same look. */
+.neta-dialog .window-content { padding: 10px 16px 14px; overflow-y: auto; }
+.neta-dialog .window-content :is(p, label) { color: var(--neta-text); }
+.neta-dialog .window-content .hint { color: var(--neta-subtle); }
+.neta-dialog .window-content :is(h2, h3, h4) { font-family: var(--neta-heading-font); color: var(--neta-label); border-bottom: 1px solid var(--neta-rule); }
+.neta-form { display: grid; gap: 10px; }
+.neta-form label { display: block; color: var(--neta-label); }
+.neta-form label input:not([type="checkbox"]), .neta-form select { width: 100%; display: block; margin-top: 5px; }
+
+/* The architecture manager: a library of cards. */
+.neta-library-tools { padding: 12px 20px; }
+.neta-library-tools .neta-search { max-width: 250px; margin-left: auto; }
+.neta-library-tools .neta-sort { max-width: 160px; }
+.neta-library { padding: 6px 20px 20px; display: grid; grid-template-columns: repeat(auto-fill, minmax(285px, 1fr)); gap: 14px; align-content: start; overflow: auto; flex: 1; }
+.neta-library-card { border: 1px solid var(--neta-accent-dim); border-left: 3px solid var(--neta-accent); padding: 14px 16px; background: var(--neta-sunken); min-height: 170px; }
+.neta-shell .neta-library-card h3 { font-size: 22px; margin: 8px 0; word-break: break-word; border: 0; }
+.neta-library-card p { color: var(--neta-subtle); font: 12px var(--neta-figure-font); letter-spacing: 1px; }
+.neta-library-card .neta-toolbar { margin-top: 16px; }
+.neta-library-card button { font-size: 11px; }
+.neta-empty { padding: 70px 30px; margin: auto; text-align: center; color: var(--neta-subtle); }
+.neta-shell .neta-empty :is(h2, h3) { color: var(--neta-label); border: 0; }
+
+/* The editor's and the run's side panels. */
+.neta-main { display: flex; flex: 1; min-height: 0; overflow: hidden; }
+.neta-inspector { width: 285px; flex: 0 0 285px; background: var(--neta-sunken); border-left: 1px solid var(--neta-accent-dim); padding: 14px 16px; overflow: auto; }
+.neta-inspector ul { list-style: none; padding: 0; }
+.neta-inspector li { padding: 8px 0; border-bottom: 1px solid var(--neta-line); overflow-wrap: anywhere; }
+.neta-shell .neta-inspector li button:not(.neta-node) { font-size: 10px; height: 24px; min-height: 24px; padding: 0 6px; margin: 3px 3px 0 0; }
+.neta-inspector small { display: block; color: var(--neta-subtle); }
+.neta-run-sidebar { padding: 14px; flex: 0 0 210px; width: 210px; background: var(--neta-sunken); border-right: 1px solid var(--neta-accent-dim); overflow: auto; }
+.neta-run-sidebar section > strong { font: 15px var(--neta-figure-font); color: var(--neta-strong); }
+.neta-runner > img { width: 72px; height: 72px; object-fit: cover; border: 1px solid var(--neta-accent); }
+.neta-runner p { color: var(--neta-subtle); font: 11px var(--neta-figure-font); margin: 2px 0; }
+.neta-program { border: 1px solid var(--neta-accent-dim); border-left: 3px solid var(--neta-accent); background: var(--neta-row); padding: 8px; margin: 6px 0; }
+.neta-program small { display: block; margin: 4px 0; color: var(--neta-subtle); font-family: var(--neta-figure-font); }
+.neta-shell .neta-program button:not(.neta-node) { font-size: 9px; height: 24px; min-height: 24px; padding: 0 6px; }
+.neta-ice-alert { color: var(--neta-down); font-size: 11px; }
+.neta-feedback { position: absolute; bottom: 46px; left: 50%; transform: translateX(-50%); padding: 6px 14px; color: var(--neta-strong); background: var(--neta-glass); pointer-events: none; max-width: 60%; font-size: 11px; border: 1px solid var(--neta-accent-dim); border-left: 3px solid var(--neta-accent); }
+.neta-feedback:empty { display: none; }
+.neta-shell .neta-save-error { flex: none; margin: 0; padding: 10px 20px; background: color-mix(in srgb, var(--neta-down) 15%, var(--neta-window)); color: var(--neta-strong); border-bottom: 1px solid var(--neta-accent-dim); border-left: 3px solid var(--neta-down); overflow-wrap: anywhere; }
+.neta-runner-controls { flex: none; padding: 8px 20px; border-bottom: 1px solid var(--neta-accent-dim); background: var(--neta-sunken); font-size: 11px; max-height: 120px; overflow: auto; }
+.neta-runner-controls .neta-toolbar { margin-top: 5px; }
+.neta-journal-reader { margin-top: 16px; padding: 10px 12px; border: 1px solid var(--neta-accent-dim); border-left: 3px solid var(--neta-accent); background: var(--neta-sunken); overflow-wrap: anywhere; }
 .neta-journal-reader img { max-width: 100%; height: auto; }
-.neta-journal-reader table { width: 100%; }
-.neta-combat-layout { display:grid; grid-template-columns:1fr 1fr; gap:20px; padding:20px; overflow:auto; }
-.neta-combat-layout section { min-width:0; }
-.neta-combat-card,.neta-combat-record { border:1px solid #435267; padding:12px; margin-bottom:12px; overflow-wrap:anywhere; }
-.neta-combat-card label { display:block; margin-top:10px; }
-.neta-combat-card select { width:100%; }
-.neta-ice-marker { position:absolute; left:0; top:100%; background:#38101b; color:#ff98a5; padding:3px 6px; max-width:200px; font-size:10px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.neta-ice-marker ~ .neta-ice-marker { display:none; }
 
-/* Two readable node-name lines; participant badges remain outside the card. */
-.neta-shell .neta-node strong { white-space:normal; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2; line-height:1.2; max-height:2.4em; overflow:hidden; overflow-wrap:anywhere; flex-shrink:0; }
-.neta-npc-markers { position:absolute; left:205px; top:0; display:flex; flex-direction:column; gap:3px; max-width:145px; pointer-events:none; }
-.neta-npc-markers span { padding:3px 5px; background:#102d36; color:#87ede0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:10px; }
-.neta-login h1 { overflow-wrap:anywhere; }
-.neta-shell .neta-save-error{flex:none;margin:0;padding:12px 24px;background:#341720;color:#ffe3e8;border-bottom:1px solid var(--neta-accent);overflow-wrap:anywhere}
+/* Login. */
+.neta-login { margin: auto; padding: 35px; max-width: 580px; width: 100%; overflow: auto; }
+.neta-shell .neta-login h1 { font: 700 54px/1.05 var(--neta-heading-font); letter-spacing: 0.02em; text-transform: uppercase; color: var(--neta-accent-bright); border: 0; margin: 20px 0; overflow-wrap: anywhere; }
+.neta-login-log { border-left: 3px solid var(--neta-accent); padding-left: 14px; color: var(--neta-label); font-size: 11px; }
+.neta-login-log p { margin: 4px 0; }
+.neta-identity { display: flex; gap: 20px; margin: 25px 0; align-items: center; }
+.neta-identity img { width: 80px; height: 80px; object-fit: cover; border: 1px solid var(--neta-accent); }
+.neta-identity p { margin: 4px 0; color: var(--neta-subtle); }
+.neta-identity b { color: var(--neta-strong); }
+.neta-shell .neta-login button.neta-jack-in { width: 100%; height: auto; padding: 12px; font: 700 20px var(--neta-heading-font); letter-spacing: 0.2em; }
 
-.neta-runner-controls{flex:none;padding:8px 24px;border-bottom:1px solid var(--neta-line);font-size:11px;max-height:120px;overflow:auto}.neta-runner-controls .neta-toolbar{margin-top:5px}
+/* NET Combat. */
+.neta-combat-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 16px 20px; overflow: auto; }
+.neta-combat-layout section { min-width: 0; }
+.neta-combat-card, .neta-combat-record { border: 1px solid var(--neta-accent-dim); border-left: 3px solid var(--neta-accent); background: var(--neta-sunken); padding: 10px 12px; margin-bottom: 10px; overflow-wrap: anywhere; }
+.neta-combat-record { font-family: var(--neta-figure-font); }
+.neta-combat-card label { display: block; margin-top: 10px; }
+.neta-combat-card select { width: 100%; }
+
+/* The map: nodes, lines and art cards, coloured from the tokens, legible with or without a background or art. */
+.neta-viewport { flex: 1; position: relative; overflow: hidden; min-width: 120px; background-color: var(--neta-window); background-image: radial-gradient(var(--neta-grid) 1px, transparent 1px); background-size: 24px 24px; touch-action: none; }
+.neta-world { position: absolute; left: 0; top: 0; transform-origin: 0 0; width: 1px; height: 1px; }
+.neta-connections { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.neta-path { fill: none; stroke: var(--neta-path); stroke-width: 2; }
+.neta-path.available { stroke: var(--neta-tab-on); stroke-width: 3; stroke-dasharray: 9 7; }
+.neta-path.active { stroke: var(--neta-up); stroke-width: 4; stroke-dasharray: 10 5; }
+.neta-path.locked { stroke: var(--neta-down); }
+.neta-path.compromised { stroke: var(--neta-warn); }
+.neta-shell .neta-node {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: left;
+  gap: 7px;
+  width: 200px;
+  height: 112px;
+  margin: 0;
+  padding: 14px 17px;
+  font: inherit;
+  line-height: 1.3;
+  color: var(--neta-text);
+  background: var(--neta-row);
+  border: 1px solid var(--node-color, var(--neta-accent-dim));
+  border-left: 4px solid var(--node-color, var(--neta-accent));
+  border-radius: 0;
+  box-shadow: none;
+  cursor: pointer;
+}
+.neta-shell .neta-node:hover { background: var(--neta-row-hover); }
+.neta-shell .neta-node:focus-visible { outline: none; box-shadow: 0 0 6px var(--neta-focus); }
+.neta-shell .neta-node strong { color: var(--neta-strong); font-size: 14px; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; line-height: 1.2; max-height: 2.4em; overflow: hidden; overflow-wrap: anywhere; flex-shrink: 0; max-width: 168px; }
+.neta-node-type { font: 10px var(--neta-figure-font); letter-spacing: 1.5px; text-transform: uppercase; color: var(--neta-label); }
+.neta-node-meta { font: 10px var(--neta-figure-font); color: var(--neta-subtle); }
+.neta-shell .neta-node.selected { outline: 2px solid var(--neta-accent-bright); outline-offset: 5px; }
+.neta-shell .neta-node.current { background: color-mix(in srgb, var(--neta-up) 16%, var(--neta-row)); border-color: var(--neta-up); }
+.neta-shell .neta-node.current .neta-node-meta { color: var(--neta-up); }
+.neta-shell .neta-node.previous { border-bottom-color: var(--neta-up); }
+.neta-shell .neta-node.cleared .neta-node-meta { color: var(--neta-up); }
+.neta-shell .neta-node.compromised { border-right: 4px solid var(--neta-warn); }
+.neta-shell .neta-node.unknown { background: repeating-linear-gradient(0deg, var(--neta-row), var(--neta-row) 3px, var(--neta-row-alt) 4px); border-style: dashed; border-color: var(--neta-subtle); color: var(--neta-soft); }
+.neta-shell .neta-node.unknown strong { color: var(--neta-soft); }
+.neta-map-hint { position: absolute; bottom: 12px; left: 14px; font-size: 9px; color: var(--neta-subtle); pointer-events: none; letter-spacing: 1px; }
+.neta-avatar { position: absolute; right: -18px; top: -22px; width: 42px; height: 42px; border: 2px solid var(--neta-up); object-fit: cover; background: var(--neta-sunken); }
+.neta-ice-marker { position: absolute; left: 0; top: 100%; background: color-mix(in srgb, var(--neta-down) 22%, var(--neta-window)); color: var(--neta-strong); border-left: 3px solid var(--neta-down); padding: 3px 6px; max-width: 200px; font-size: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.neta-ice-marker ~ .neta-ice-marker { display: none; }
+/* Who else is on a node; participant badges stay outside the card. */
+.neta-npc-markers { position: absolute; left: 205px; top: 0; display: flex; flex-direction: column; gap: 3px; max-width: 145px; pointer-events: none; }
+.neta-npc-markers span { padding: 3px 5px; background: color-mix(in srgb, var(--neta-neutral-text) 18%, var(--neta-window)); color: var(--neta-strong); border-left: 3px solid var(--neta-neutral-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 10px; }
+
+/* The GM's art on the map (art-rules.js). Nodes without art, and maps without a background, keep the plain look. */
+.neta-map-background { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.6; pointer-events: none; user-select: none; }
+.neta-map-background ~ .neta-map-hint { background: var(--neta-glass); padding: 2px 6px; color: var(--neta-text); }
+/* A node with art: the whole square tile on the left (tiles such as the Cyberpunk RED system's are square, with
+   their own label), and the node's type, name and status beside it. The card keeps its size, so the map doesn't move. */
+.neta-shell .neta-node.has-art { --art-size: 110px; justify-content: center; gap: 0; padding: 0; background: var(--neta-window); }
+.neta-node-art { position: absolute; left: 0; top: 0; width: var(--art-size, 110px); height: 100%; object-fit: cover; border-right: 1px solid var(--node-color, var(--neta-accent)); pointer-events: none; user-select: none; }
+.neta-node-band { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 4px; height: 100%; margin-left: var(--art-size, 110px); padding: 6px 7px; background: linear-gradient(90deg, var(--neta-row), var(--neta-window)); color: var(--neta-text); min-width: 0; }
+.neta-shell .neta-node-band strong { font-size: 11px; line-height: 1.2; white-space: normal; max-width: none; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: break-word; }
+.neta-node-band .neta-node-type { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 9px; letter-spacing: 1px; }
+.neta-node-band .neta-node-meta { font-size: 9px; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.neta-shell .neta-node.has-art:hover .neta-node-band { background: linear-gradient(90deg, var(--neta-row-hover), var(--neta-window)); }
+.neta-shell .neta-node.has-art.current .neta-node-band { background: linear-gradient(90deg, color-mix(in srgb, var(--neta-up) 22%, var(--neta-row)), var(--neta-window)); }
+.neta-map-background ~ .neta-world .neta-node.unknown { background-color: color-mix(in srgb, var(--neta-row) 92%, transparent); }
+
+/* The fork's chat lines: small cards (chat-look.js gives them Visual Tools' pneuma- twins). */
+.neta-chat-line { margin: 2px 0; padding: 6px 10px; border: 1px solid var(--neta-accent-dim); border-left: 3px solid var(--neta-accent); background: var(--neta-sunken); color: var(--neta-text); font-family: monospace; }
+.neta-chat-line.neta-chat-ok { border-left-color: var(--neta-up); }
+.neta-chat-line.neta-chat-fail { border-left-color: var(--neta-down); }
+.neta-chat-kicker { display: block; font: 600 11px/1.2 var(--neta-heading-font); letter-spacing: 0.12em; text-transform: uppercase; color: var(--neta-label); }
+.neta-chat-line .neta-chat-text { margin: 2px 0 0; font: 14px/1.3 var(--neta-figure-font); color: var(--neta-strong); }
 
 /* Access points: a player's token HUD on an access point they don't own shows only the jack-in icon. */
 #token-hud.neta-foreign-ap .col.left,
@@ -26,16 +362,9 @@
 #token-hud.neta-foreign-ap .col.right > .control-icon:not(.neta-ap-icon) { display: none; }
 #token-hud .neta-ap-icon.neta-disabled { opacity: 0.45; cursor: not-allowed; }
 
-/* The GM's art on the map (art-rules.js). Nodes without art, and maps without a background, keep the plain look. */
-.neta-map-background{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.6;pointer-events:none;user-select:none}
-.neta-map-background ~ .neta-map-hint{background:#05070bcc;padding:2px 6px;color:#c3cddc}
-/* A node with art: the whole square tile on the left (tiles such as the Cyberpunk RED system's are square, with
-   their own label), and the node's type, name and status beside it. The card keeps its size, so the map doesn't move. */
-.neta-shell .neta-node.has-art{--art-size:110px;justify-content:center;gap:0;padding:0;background:#05070b}
-.neta-node-art{position:absolute;left:0;top:0;width:var(--art-size,110px);height:100%;object-fit:cover;border-right:1px solid var(--node-color,var(--neta-accent));pointer-events:none;user-select:none}
-.neta-node-band{position:relative;display:flex;flex-direction:column;justify-content:center;gap:4px;height:100%;margin-left:var(--art-size,110px);padding:6px 7px;background:linear-gradient(90deg,#0b0f16,#05070b);color:var(--neta-text);min-width:0}
-.neta-node-band strong{font-size:11px;line-height:1.2;white-space:normal;max-width:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:break-word}
-.neta-node-band .neta-node-type{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:8px;letter-spacing:1px}
-.neta-node-band .neta-node-meta{font-size:8px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.neta-shell .neta-node.has-art.current .neta-node-band{background:linear-gradient(90deg,#12352f,#0b211d)}
-.neta-map-background ~ .neta-world .neta-node.unknown{background-color:#0b0f16eb}
+@media (max-width: 900px) {
+  .neta-run-sidebar { flex-basis: 170px; width: 170px; }
+  .neta-inspector { flex-basis: 230px; width: 230px; }
+  .neta-header { padding: 12px 15px; }
+  .neta-header h2 { font-size: 20px; }
+}

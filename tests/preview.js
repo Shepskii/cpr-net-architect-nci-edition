@@ -120,7 +120,6 @@ const settings = {
   intensity: 0.6,
   sounds: false,
   reducedMotion: false,
-  defaultTheme: "red",
   rememberPosition: true,
   chatLevel: "none",
   allowObservers: true,
@@ -165,7 +164,13 @@ const [{
   clone
 }] = await Promise.all([import("../scripts/apps/architecture-manager.js"), import("../scripts/apps/architecture-editor.js"), import("../scripts/apps/netrun-app.js"), import("../scripts/services/permission-service.js"), import("../scripts/constants.js")]);
 const architecture = await (await fetch("../examples/kiroshi-warehouse.json")).json();
-architecture.theme = params.get("theme") ?? "red";
+// ?art=1: the GM's art on the map, a background and a tile on some nodes (a stand-in image; the real ones come from the folders).
+if (params.has("art")) {
+  const svg = (w, h, body) => "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">${body}</svg>`);
+  architecture.backgroundArt = svg(1600, 900, '<defs><linearGradient id="g" x2="1" y2="1"><stop offset="0" stop-color="#3b1f5c"/><stop offset="1" stop-color="#0f3d3e"/></linearGradient></defs><rect width="1600" height="900" fill="url(#g)"/><g stroke="#9fd" stroke-opacity=".25">' + Array.from({ length: 30 }, (_, i) => `<line x1="${i * 60}" y1="0" x2="${i * 60 - 400}" y2="900"/>`).join("") + "</g>");
+  const tile = svg(256, 256, '<rect width="256" height="256" fill="#20304a"/><circle cx="128" cy="110" r="62" fill="#e0b44a"/><rect y="200" width="256" height="56" fill="#000a"/><text x="128" y="238" font-size="30" text-anchor="middle" fill="#fff" font-family="sans-serif">TILE</text>');
+  for (const n of architecture.nodes.slice(0, 3)) n.art = tile;
+}
 const portrait = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" fill="#293f4b"/><circle cx="60" cy="46" r="23" fill="#69d9d1"/><path d="M15 120Q20 66 60 76Q100 66 105 120" fill="#69d9d1"/></svg>');
 let session = {
   id: "preview",
@@ -350,4 +355,27 @@ globalThis.preview = {
 };
 app.render();
 await app.renderPromise;
+// ?pvt=dark|light: Pneuma's Visual Tools' skin, as it publishes it: data-pvt-base on <html>, and its variables on windows.
+const skins = {
+  dark: { "--pvt-base-accent": "#d4a017", "--cpr-background-window": "#14161c", "--cpr-text-normal": "#e6e6e6", "--cpr-background-foundry-input": "#0d0f14",
+    "--cpr-background-row-odd": "#1b1e26", "--cpr-background-row-even": "#222632", "--cpr-text-hint": "#8a8f99", "--cpr-background-tab-active": "#3a2f0b",
+    "--cpr-text-chat-success": "#4caf50", "--cpr-text-chat-failure": "#e53935" },
+  light: { "--pvt-base-accent": "#1f6f8b", "--pvt-base-on-accent": "#fff", "--cpr-background-window": "#f1ede4", "--cpr-text-normal": "#1d1d1d", "--cpr-background-foundry-input": "#fff",
+    "--cpr-background-row-odd": "#e6e0d4", "--cpr-background-row-even": "#ddd5c6", "--cpr-text-hint": "#6b6b6b", "--cpr-background-tab-active": "#1f6f8b",
+    "--cpr-text-chat-success": "#1a7f37", "--cpr-text-chat-failure": "#b3261e", "--cpr-background-header": "#cfc6b4", "--cpr-text-header": "#1d1d1d" }
+};
+const skin = skins[params.get("pvt")];
+if (skin) {
+  document.documentElement.dataset.pvtBase = params.get("pvt");
+  for (const [key, value] of Object.entries(skin)) document.getElementById("app").style.setProperty(key, value);
+}
+// ?chat=1: the fork's chat lines, plain and in Visual Tools' chat skin.
+if (params.has("chat")) {
+  const { eventCard, privateRollCard } = await import("../scripts/services/chat-look.js");
+  const log = document.createElement("aside");
+  log.className = "preview-chat";
+  log.innerHTML = `<h3>Chat</h3>${eventCard("LINK ESTABLISHED", true)}${eventCard("ACCESS DENIED", false)}${privateRollCard()}
+    <div class="chat-message pneuma-chat-card" style="--pvt-accent:#d4a017;--pvt-bg:#14161c;--pvt-ink:#e6e6e6;--pvt-muted:#8a8f99;--pvt-success:#4caf50;--pvt-failure:#e53935;padding:6px;margin-top:10px">${eventCard("ACCESS GRANTED", true)}</div>`;
+  document.body.append(log);
+}
 document.documentElement.dataset.ready = "true";

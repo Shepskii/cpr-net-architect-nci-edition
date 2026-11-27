@@ -1,4 +1,4 @@
-import { ID, escapeHTML as e, setting, requireGM, assert } from "../constants.js";
+import { ID, escapeHTML as e, requireGM, assert } from "../constants.js";
 import { makeArchitecture, duplicateArchitecture, importedArchitecture, downloadArchitecture } from "../services/import-export-service.js";
 import { NETApplication, button as b, field, check, options, formDialog } from "./ui.js";
 import { randomGenerator, nativeGenerator } from "./random-generator.js";
@@ -16,7 +16,7 @@ export class ArchitectureManager extends NETApplication {
   async getData() {
     const all = this.runtime.store.list().sort((a, b) => this.sort === "name" ? a.name.localeCompare(b.name) : b.modifiedAt.localeCompare(a.modifiedAt));
     return {
-      body: `<div class="neta-shell neta-theme-red"><header class="neta-header"><div><span class="neta-kicker">NIGHT CITY / PRIVATE NETWORKS</span><h2>NET ARCHITECT</h2></div><span class="neta-badge">${all.length} ARCHITECTURES</span></header><div class="neta-toolbar neta-library-tools">${b("new", "New Architecture")}${b("random", "Random Architecture")}${b("native-random", "Native Table Generator")}${b("import", "Import JSON")}${b("native-import", "Import from CPR")}${b("rejoin", "Rejoin NET View")}<input class="neta-search" placeholder="Search architectures…" value="${e(this.query)}" aria-label="Search architectures"><select class="neta-sort" aria-label="Sort architectures">${options([["name", "Name A–Z"], ["modified", "Recently modified"]], this.sort)}</select></div><section class="neta-library">${all.map(a => `<article class="neta-library-card neta-theme-${a.theme}" data-search="${e(a.name.toLowerCase())}" ${a.name.toLowerCase().includes(this.query.toLowerCase()) ? "" : "hidden"}><span class="neta-kicker">${e(a.theme === "red" ? "RED / DATAFORT" : "NEON / DATAFORT")}</span><h3>${e(a.name)}</h3><p>${a.nodes.length} NODES · ${a.edges.length} CONNECTIONS</p><div class="neta-toolbar">${b("start", "START NETRUN", `data-id="${a.id}"`)}${b("edit", "Edit", `data-id="${a.id}"`)}${b("rename", "Rename", `data-id="${a.id}"`)}${b("duplicate", "Duplicate", `data-id="${a.id}"`)}${b("export", "Export", `data-id="${a.id}"`)}${b("delete", "Delete", `data-id="${a.id}"`)}</div></article>`).join("")}${all.length ? "" : "<div class=\"neta-empty\"><h3>NO NETWORKS FOUND</h3><p>Create an architecture or import the included Kiroshi Warehouse example.</p></div>"}</section><footer>GM LIBRARY · Private world storage · Physical Scene stays active</footer></div>`
+      body: `<div class="neta-shell"><header class="neta-header"><div><span class="neta-kicker">NIGHT CITY / PRIVATE NETWORKS</span><h2>NET ARCHITECT</h2></div><span class="neta-badge">${all.length} ARCHITECTURES</span></header><div class="neta-toolbar neta-library-tools">${b("new", "New Architecture")}${b("random", "Random Architecture")}${b("native-random", "Native Table Generator")}${b("import", "Import JSON")}${b("native-import", "Import from CPR")}${b("rejoin", "Rejoin NET View")}<input class="neta-search" placeholder="Search architectures…" value="${e(this.query)}" aria-label="Search architectures"><select class="neta-sort" aria-label="Sort architectures">${options([["name", "Name A–Z"], ["modified", "Recently modified"]], this.sort)}</select></div><section class="neta-library">${all.map(a => `<article class="neta-library-card" data-search="${e(a.name.toLowerCase())}" ${a.name.toLowerCase().includes(this.query.toLowerCase()) ? "" : "hidden"}><span class="neta-kicker">DATAFORT</span><h3>${e(a.name)}</h3><p>${a.nodes.length} NODES · ${a.edges.length} CONNECTIONS</p><div class="neta-toolbar">${b("start", "START NETRUN", `data-id="${a.id}"`)}${b("edit", "Edit", `data-id="${a.id}"`)}${b("rename", "Rename", `data-id="${a.id}"`)}${b("duplicate", "Duplicate", `data-id="${a.id}"`)}${b("export", "Export", `data-id="${a.id}"`)}${b("delete", "Delete", `data-id="${a.id}"`)}</div></article>`).join("")}${all.length ? "" : "<div class=\"neta-empty\"><h3>NO NETWORKS FOUND</h3><p>Create an architecture or import the included Kiroshi Warehouse example.</p></div>"}</section><footer>GM LIBRARY · Private world storage · Physical Scene stays active</footer></div>`
     };
   }
   activateListeners(html) {
@@ -39,7 +39,7 @@ export class ArchitectureManager extends NETApplication {
         {
           const f = await formDialog("New Architecture", field("name", "Name (blank = Night City Datafort)", ""));
           if (f) {
-            const a = await store.save(makeArchitecture(f.name, setting("defaultTheme")));
+            const a = await store.save(makeArchitecture(f.name));
             this.runtime.openEditor(a);
           }
           break;
@@ -63,6 +63,7 @@ export class ArchitectureManager extends NETApplication {
       case "delete":
         if (await Dialog.confirm({
           title: "Delete Architecture",
+          options: { classes: ["neta-dialog"] },
           content: `<p>Delete ${e(store.get(id).name)}? The active run, if any, uses its own snapshot.</p>`
         })) await store.delete(id);
         break;
