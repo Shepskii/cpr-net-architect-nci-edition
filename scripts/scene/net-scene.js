@@ -134,3 +134,68 @@ export function planScene(architecture, { tiles = [], backgrounds = [], backgrou
     picks: Object.fromEntries([...art].filter(([, a]) => a.pick).map(([id, a]) => [id, a.pick]))
   };
 }
+
+/**
+ * The run view: what a NET scene shows during a run.
+ * @param {object} view A session view, as the session service sends it (the GM's has every runner).
+ * @param {PlannedNode[]} nodes The plan's node entries, or the scene's tiles and drawings in that shape.
+ */
+export function runView(view, nodes) {
+  const a = view.architecture;
+  const records = view.runners ? Object.values(view.runners) : [view];
+  const active = records.filter(r => r.status === "active");
+  // Found by any runner, plus always-visible nodes while someone is jacked in (as the window shows them).
+  const found = new Set(records.flatMap(r => r.discoveredNodeIds ?? []));
+  if (active.length) for (const n of a.nodes) if (n.alwaysVisible || n.remote) found.add(n.id);
+  const shown = id => found.has(id);
+  const entries = new Map(nodes.map(n => [n.nodeId, n]));
+  // A player's view lists the other runners only as playerRunners, placed where that player can see them.
+  const standing = view.runners ? active.map(r => ({ runnerId: r.runner.userId, nodeId: r.currentNodeId }))
+    : view.playerRunners ? view.playerRunners.filter(r => r.status === "active" && r.nodeId).map(r => ({ runnerId: r.userId, nodeId: r.nodeId }))
+    : active.map(r => ({ runnerId: r.runner.userId, nodeId: r.currentNodeId }));
+  const tokens = standing.filter(t => entries.has(t.nodeId)).map((t, _, all) => {
+    const tile = entries.get(t.nodeId);
+    const here = all.filter(o => o.nodeId === t.nodeId), i = here.indexOf(t);
+    // One runner stands in the middle; several stand round it, so every token stays on the tile.
+    const radius = here.length > 1 ? Math.min(tile.width, tile.height) / 4 : 0, angle = Math.PI + i * 2 * Math.PI / here.length;
+    return { ...t, x: Math.round(tile.x + tile.width / 2 + radius * Math.cos(angle)), y: Math.round(tile.y + tile.height / 2 + radius * Math.sin(angle)) };
+  });
+  const nodeAt = point => nodes.filter(n => shown(n.nodeId) && point.x >= n.x && point.x <= n.x + n.width && point.y >= n.y && point.y <= n.y + n.height).at(-1)?.nodeId ?? null;
+  // Whose token this view may move: the GM any jacked-in runner, a player only their own.
+  const mover = runnerId => view.runners ? (view.role === "gm" && view.runners[runnerId]?.status === "active" ? view.runners[runnerId] : null)
+    : view.role === "runner" && view.runner.userId === runnerId && view.status === "active" ? view : null;
+  // MOVE HERE's rule. A player's view leaves out autoResolve and requireApproval, so there the authority decides.
+  const open = node => {
+    const c = node.challenge ?? {};
+    if (view.bypassNodeIds?.includes(node.id) || view.clearedNodeIds?.includes(node.id)) return true;
+    if (!("autoResolve" in c && "requireApproval" in c)) return true;
+    return !c.requireApproval && (!c.enabled || c.autoResolve);
+  };
+  const refuse = (reason, message) => ({ allowed: false, reason, message });
+  return {
+    hidden: nodes.map(n => n.nodeId).filter(id => !shown(id)),
+    hiddenEdges: a.edges.filter(e => !shown(e.from) || !shown(e.to)).map(e => e.id),
+    tokens,
+    /** Whether this view's user belongs on the scene: a jacked-in runner, or an observer while anyone is jacked in. */
+    onScene: view.role === "runner" ? view.status === "active"
+      : view.role === "observer" && (view.playerRunners ?? [view]).some(r => r.status === "active"),
+    /** The shown node under a scene point, or null. */
+    nodeAt,
+    /**
+     * Whether dropping a runner's token at a scene point is a move to send. The move request still
+     * runs MOVE HERE's checks on the authority; a refusal here just saves the round trip.
+     * @returns {{allowed: true, nodeId: string} | {allowed: false, reason: "runner"|"tile"|"here"|"connected"|"locked", message: string}}
+     */
+    drop(runnerId, point) {
+      const runner = mover(runnerId);
+      if (!runner) return refuse("runner", "Drag only your own Netrunner, once jacked in.");
+      const nodeId = nodeAt(point), node = a.nodes.find(n => n.id === nodeId);
+      if (!node) return refuse("tile", "Drop your Netrunner on a node you've found.");
+      if (nodeId === runner.currentNodeId) return refuse("here", "Your Netrunner is already there.");
+      const connected = a.edges.some(e => e.from === runner.currentNodeId && e.to === nodeId || e.to === runner.currentNodeId && e.from === nodeId);
+      if (!connected) return refuse("connected", "That node isn't connected to your Netrunner's node.");
+      if (!open(node)) return refuse("locked", "Resolve the challenge or ask the GM to allow bypass before moving through it.");
+      return { allowed: true, nodeId };
+    }
+  };
+}

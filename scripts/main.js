@@ -6,7 +6,7 @@ import { SocketService, authority } from "./services/socket-service.js";
 import { SessionService } from "./services/session-service.js";
 import { ControlNodeService } from "./services/control-node-service.js";
 import { ChatService } from "./services/chat-service.js";
-import { NetSceneService } from "./scene/net-scene-service.js";
+import { NetSceneService, NetSceneRun } from "./scene/net-scene-service.js";
 import { ArchitectureManager } from "./apps/architecture-manager.js";
 import { ArchitectureEditor } from "./apps/architecture-editor.js";
 import { NetrunApp } from "./apps/netrun-app.js";
@@ -41,6 +41,8 @@ Hooks.once("ready", async () => {
     runtime.sessions.chat = runtime.chat;
     runtime.socket.onChat = card => runtime.chat.receive(card);
     runtime.runApp = new NetrunApp(runtime);
+    runtime.sceneRun = new NetSceneRun(runtime);
+    runtime.sceneRun.bindCanvas();
     runtime.openEditor = a => new ArchitectureEditor(runtime, a).render(true);
     runtime.openManager = () => {
       requireGM();
@@ -81,6 +83,8 @@ Hooks.once("ready", async () => {
       if (state && runtime.view?.id === state.id && state.revision < runtime.view.revision) return;
       const newSession = state && runtime.view?.id !== state.id;
       runtime.view = state;
+      // The run's NET scene, if it has one, follows the same view.
+      runtime.sceneRun.follow(state);
       if (runtime.combatApp?.rendered) runtime.combatApp.render(false, { focus: false });
       if (newSession) {
         runtime.locallyClosed = false;
@@ -115,7 +119,10 @@ Hooks.once("ready", async () => {
     if (game.user.isGM && game.modules.get(UPSTREAM_ID)?.active) ui.notifications.warn("NET Architect (NCI Edition): the original NET Architect is active too. Each keeps its own windows, settings and data; disable one of them to avoid two NET buttons.");
     ui.chat?.render(false);
     runtime.authorityId = authority()?.id;
-    if (runtime.sessions.isAuthority()) await runtime.sessions.restore();else if (authority()) await runtime.socket.request({
+    if (runtime.sessions.isAuthority()) {
+      await runtime.sessions.restore();
+      await runtime.sceneRun.tidy(runtime.sessions.session?.id);
+    } else if (authority()) await runtime.socket.request({
       action: "sync"
     });
     ui.controls?.render();
@@ -199,4 +206,11 @@ Hooks.on("userConnected", () => {
 Hooks.on("updateUser", (user, changes) => {
   if (!runtime?.ready || !runtime.sessions.isAuthority()) return;
   if (foundry.utils.getProperty(changes, `flags.${ID}.transportKey`)) setTimeout(() => runtime.sessions.publish(false).catch(log.error), 100);
+});
+// The run on a NET scene: a drag of a runner's token becomes a move request, a click on a tile selects its node.
+Hooks.on("preUpdateToken", (token, changes, options) => runtime?.ready ? runtime.sceneRun.preUpdate(token, changes, options) : undefined);
+Hooks.on("canvasReady", () => runtime?.sceneRun?.bindCanvas());
+Hooks.on("updateScene", (scene, changes) => {
+  // A run's scene is found by its sessionId flag, which can arrive after the view that needs it.
+  if (runtime?.ready && foundry.utils.hasProperty(changes, `flags.${ID}`)) runtime.sceneRun.follow(runtime.view);
 });
