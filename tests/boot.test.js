@@ -18,6 +18,8 @@ globalThis.Application = class {
     if (options.focus ?? force) ui.activeWindow = this;
   }
 };
+class BaseToken {}
+globalThis.CONFIG = { Token: { objectClass: BaseToken } };
 globalThis.foundry = {
   utils: {
     mergeObject: (a, b) => ({
@@ -25,10 +27,11 @@ globalThis.foundry = {
       ...b
     }),
     getProperty: () => undefined
-  }
+  },
+  applications: { api: { ApplicationV2: class {} } }
 };
 test("module initializes under v12-shaped API and publishes controls/API without a Scene switch", async () => {
-  const settings = new Map();
+  const settings = new Map(), menus = new Map();
   const gm = {
     id: "gm",
     isGM: true,
@@ -63,7 +66,9 @@ test("module initializes under v12-shaped API and publishes controls/API without
     users,
     settings: {
       register: (id, key, config) => settings.set(key, config.default),
-      get: (id, key) => settings.get(key)
+      registerMenu: (id, key, config) => menus.set(key, config),
+      get: (id, key) => settings.get(key),
+      set: async (id, key, value) => settings.set(key, value)
     },
     packs: new Map(),
     modules: new Map([["cpr-net-architect-nci-edition", module], ["cpr-net-architect", { active: true }]]),
@@ -82,11 +87,12 @@ test("module initializes under v12-shaped API and publishes controls/API without
       return pack;
     }
   };
-  const errors = [], warnings = [];
+  const errors = [], warnings = [], infos = [];
   globalThis.ui = {
     notifications: {
       error: e => errors.push(e),
-      warn: w => warnings.push(w)
+      warn: w => warnings.push(w),
+      info: i => infos.push(i)
     },
     controls: {
       render() {}
@@ -101,7 +107,15 @@ test("module initializes under v12-shaped API and publishes controls/API without
   await hooks.get("ready")[0]();
   assert.deepEqual(errors, []);
   assert.equal(warnings.filter(w => /original NET Architect is active/.test(w)).length, 1, "one notice when the original module is active too");
+  assert.deepEqual(infos, [], "the first-load takeover says nothing when NET Architect's pack doesn't exist");
+  assert.equal(settings.get("takenOver"), true, "the first-load takeover ran on the authority GM");
+  const menu = menus.get("copyFromUpstream");
+  assert.equal(menu.restricted, true);
+  await new menu.type().render(true);
+  assert.deepEqual(infos, ["NET Architect (NCI Edition): this world has no NET Architect storage to copy from."], "the settings button explains why it copied nothing");
   assert.equal(typeof module.api.openManager, "function");
+  assert.equal(typeof module.api.jackIn, "function");
+  assert.ok(CONFIG.Token.objectClass.prototype instanceof BaseToken, "access points extend the token class in place, keeping other modules' changes");
   assert.equal(module.api.getActiveSession(), null);
   await assert.rejects(module.api.addRunItem("node", "Item.x", { visible: true }), /No active NETRUN/);
   const controls = [{
@@ -112,6 +126,7 @@ test("module initializes under v12-shaped API and publishes controls/API without
   assert.equal(controls[0].tools[0].name, "cpr-net-architect-nci-edition");
   assert.ok(settings.has("allowObservers"));
   assert.ok(settings.has("reducedMotion"));
+  assert.ok(settings.has("accessPointReach") && settings.has("approveJackIn"));
   globalThis.localStorage = { getItem: () => null };
   const state = { id: "focus-run", revision: 1, role: "gm", architecture: { name: "NET" } };
   await onState(state, true);

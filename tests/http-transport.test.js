@@ -6,7 +6,8 @@ import { registerSettings } from "../scripts/settings.js";
 
 test("HTTP toggle is GM/world scoped, defaults off, and requests a reload", () => {
   const settings = new Map();
-  globalThis.game = { settings: { register: (_id, key, config) => settings.set(key, config) } };
+  globalThis.game = { settings: { register: (_id, key, config) => settings.set(key, config), registerMenu() {} } };
+  globalThis.foundry = { applications: { api: { ApplicationV2: class {} } } };
   registerSettings();
   const config = settings.get("httpCompatibility");
   assert.equal(config.default, false);
