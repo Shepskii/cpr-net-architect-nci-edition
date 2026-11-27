@@ -11,10 +11,17 @@ import { ArchitectureManager } from "./apps/architecture-manager.js";
 import { ArchitectureEditor } from "./apps/architecture-editor.js";
 import { NetrunApp } from "./apps/netrun-app.js";
 import { buildAPI } from "./api.js";
+import { registerAccessPoints } from "./apps/access-points.js";
 let runtime;
 Hooks.once("init", () => {
-  registerSettings();
+  registerSettings({ copyFromUpstream: () => runtime?.copyFromUpstream ? runtime.copyFromUpstream() : ui.notifications.warn("NET Architect is still connecting.") });
+  registerAccessPoints(() => runtime);
 });
+/** Tells the GM what a copy from NET Architect brought over. */
+function reportCopy({ copied, failed }) {
+  const plural = n => `${n} architecture${n === 1 ? "" : "s"}`;
+  ui.notifications.info(`NET Architect (NCI Edition): copied ${plural(copied)} from NET Architect.${failed ? ` ${plural(failed)} could not be copied; see the console.` : ""}`);
+}
 Hooks.once("ready", async () => {
   try {
     const adapter = new CPRSystemAdapter();
@@ -51,6 +58,25 @@ Hooks.once("ready", async () => {
       if (!runtime.view) ui.notifications.info("No NETRUN is currently shared with you.");
     };
     if (game.user.isGM) await runtime.store.initialize();
+    runtime.copyFromUpstream = async () => {
+      try {
+        requireGM();
+        const result = await runtime.store.copyFromUpstream();
+        if (result.missing) return ui.notifications.info("NET Architect (NCI Edition): this world has no NET Architect storage to copy from.");
+        reportCopy(result);
+        if (runtime.manager?.rendered) runtime.manager.render(false);
+      } catch (error) {
+        log.error(error);
+      }
+    };
+    if (runtime.sessions.isAuthority()) {
+      try {
+        const result = await runtime.store.takeOver();
+        if (result.copied || result.failed) reportCopy(result);
+      } catch (error) {
+        log.error(error);
+      }
+    }
     await runtime.socket.initialize((user, req) => runtime.sessions.request(user, req), async (state, open) => {
       if (state && runtime.view?.id === state.id && state.revision < runtime.view.revision) return;
       const newSession = state && runtime.view?.id !== state.id;

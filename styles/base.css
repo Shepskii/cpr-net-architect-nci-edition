@@ -18,3 +18,10 @@
 .neta-shell .neta-save-error{flex:none;margin:0;padding:12px 24px;background:#341720;color:#ffe3e8;border-bottom:1px solid var(--neta-accent);overflow-wrap:anywhere}
 
 .neta-runner-controls{flex:none;padding:8px 24px;border-bottom:1px solid var(--neta-line);font-size:11px;max-height:120px;overflow:auto}.neta-runner-controls .neta-toolbar{margin-top:5px}
+
+/* Access points: a player's token HUD on an access point they don't own shows only the jack-in icon. */
+#token-hud.neta-foreign-ap .col.left,
+#token-hud.neta-foreign-ap .col.middle,
+#token-hud.neta-foreign-ap .status-effects,
+#token-hud.neta-foreign-ap .col.right > .control-icon:not(.neta-ap-icon) { display: none; }
+#token-hud .neta-ap-icon.neta-disabled { opacity: 0.45; cursor: not-allowed; }
