@@ -76,3 +76,44 @@ test("a rebuild sets a background chosen from the folder, and clears it when Non
   await w.service.build(w.a, { background: null });
   assert.equal(scene.background.src, null);
 });
+
+/** A live run on the architecture, as the GM's view has it: one runner jacked in at the entry, the door not found. */
+function liveRun(w) {
+  const [entry] = w.a.nodes;
+  const actor = { uuid: "Actor.ghost", getTokenDocument: async () => ({ toObject: () => ({ _id: "proto", name: "Ghost", width: 1, height: 1 }) }) };
+  globalThis.fromUuid = async uuid => uuid === actor.uuid ? actor : null;
+  const view = { id: "run1", role: "gm", architectureId: w.a.id, architecture: structuredClone(w.a),
+    runners: { p0: { runner: { userId: "p0", actorUuid: actor.uuid }, status: "active", discoveredNodeIds: [entry.id], currentNodeId: entry.id } } };
+  const runtime = { scenes: w.service, sessions: { isAuthority: () => true }, view };
+  return { view, run: new NetSceneRun(runtime) };
+}
+const hiddenNodes = scene => [...scene.tiles, ...scene.drawings].filter(d => d.flags[ID]?.nodeId && d.hidden).map(d => d.flags[ID].nodeId);
+const hiddenLines = scene => scene.drawings.filter(d => d.flags[ID]?.edgeId && d.hidden).map(d => d.flags[ID].edgeId);
+
+test("a rebuild during the architecture's live run hides again what the run hasn't found", async () => {
+  const w = world();
+  const { scene } = await w.service.build(w.a);
+  const { view, run } = liveRun(w);
+  await run.follow(view);
+  const door = w.a.nodes[1].id;
+  assert.deepEqual([hiddenNodes(scene), hiddenLines(scene)], [[door], ["e1"]], "the run hides the door and its line");
+  await w.service.build(w.a);
+  await run.rebuilt(scene);
+  assert.deepEqual([hiddenNodes(scene), hiddenLines(scene)], [[door], ["e1"]], "still hidden after the rebuild");
+});
+
+test("a rebuild with no run, or another architecture's run, leaves everything shown", async () => {
+  const w = world();
+  const { scene } = await w.service.build(w.a);
+  const { run } = liveRun(w);
+  run.runtime.view = null;
+  await w.service.build(w.a);
+  await run.rebuilt(scene);
+  assert.deepEqual(hiddenNodes(scene), []);
+  const other = world();
+  const elsewhere = liveRun(other);
+  const { scene: otherScene } = await other.service.build(other.a);
+  elsewhere.run.runtime.view = { ...elsewhere.view, id: "run2", architectureId: "someone-else", architecture: structuredClone(other.a) };
+  await elsewhere.run.rebuilt(otherScene);
+  assert.deepEqual(hiddenNodes(otherScene), []);
+});

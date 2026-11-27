@@ -215,11 +215,7 @@ export class NetSceneRun {
     if (!scene) return;
     this.sceneId = scene.id;
     if (scene.getFlag(ID, "sessionId") !== view.id) await scene.setFlag(ID, "sessionId", view.id);
-    const run = runView(view, sceneNodes(scene));
-    const hidden = new Set(run.hidden);
-    const shownEdges = new Set(view.architecture.edges.map(e => e.id).filter(id => !run.hiddenEdges.includes(id)));
-    // A line for an edge the run's copy of the graph doesn't have stays hidden too.
-    await this.setHidden(scene, doc => doc.flags[ID].nodeId ? hidden.has(doc.flags[ID].nodeId) : !shownEdges.has(doc.flags[ID].edgeId));
+    const run = await this.hide(scene, view);
     const existing = runnerTokens(scene), size = gridSize(scene);
     const stale = existing.filter(t => !run.tokens.some(r => r.runnerId === t.flags[ID].runnerId)).map(t => t.id);
     if (stale.length) await scene.deleteEmbeddedDocuments("Token", stale);
@@ -238,6 +234,25 @@ export class NetSceneRun {
       foundry.utils.setProperty(data, `flags.${ID}.runnerId`, place.runnerId);
       await scene.createEmbeddedDocuments("Token", [data]);
     }
+  }
+  /** Hide the nodes and lines the run in this GM's view hasn't found, and return its run view. */
+  async hide(scene, view) {
+    const run = runView(view, sceneNodes(scene));
+    const hidden = new Set(run.hidden);
+    const shownEdges = new Set(view.architecture.edges.map(e => e.id).filter(id => !run.hiddenEdges.includes(id)));
+    // A line for an edge the run's copy of the graph doesn't have stays hidden too.
+    await this.setHidden(scene, doc => doc.flags[ID].nodeId ? hidden.has(doc.flags[ID].nodeId) : !shownEdges.has(doc.flags[ID].edgeId));
+    return run;
+  }
+  /**
+   * Any GM, straight after a build: a rebuild recreates the tiles and drawings shown, so when this scene is
+   * the live run's, its hiding goes straight back on.
+   */
+  rebuilt(scene) {
+    const view = this.runtime.view;
+    if (!game.user.isGM || view?.role !== "gm" || this.scene(view)?.id !== scene.id) return this.queue;
+    this.queue = this.queue.then(() => this.hide(scene, view)).catch(log.error);
+    return this.queue;
   }
   /** Authority only: the run is over, so its scene goes back to how the build left it. */
   async clear() {

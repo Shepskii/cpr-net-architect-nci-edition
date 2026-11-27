@@ -85,6 +85,8 @@ export class ArchitectureEditor extends NETApplication {
         }
       }
       const { scene, rebuilt, picks } = await this.runtime.scenes.build(a, { background });
+      // During this architecture's live run, what the run hasn't found goes straight back into hiding.
+      if (rebuilt) await this.runtime.sceneRun.rebuilt(scene);
       ui.notifications.info(rebuilt ? `Rebuilt the NET scene "${scene.name}" from the graph.` : `Built the NET scene "${scene.name}" in the "${SCENE_FOLDER}" scene folder.`);
       // Store the new random picks on the nodes, so the next rebuild keeps them (docs/adr/0001).
       for (const node of a.nodes) if (picks[node.id] && node.artPick !== picks[node.id]) {
