@@ -6,6 +6,7 @@ import { autoLayout } from "../graph/graph-layout.js";
 import { renderGraph } from "../graph/graph-renderer.js";
 import { GraphInteractions } from "../graph/graph-interactions.js";
 import { SCENE_FOLDER } from "../scene/net-scene-service.js";
+import { backgroundWindow, chosenBackground } from "../scene/net-scene.js";
 import { NETApplication, button as b, field, check, options, formDialog } from "./ui.js";
 // An art file's name, for lists: the last part of its path, decoded.
 const artName = path => {
@@ -69,15 +70,16 @@ export class ArchitectureEditor extends NETApplication {
     try {
       const a = this.architecture;
       this.art = await this.runtime.scenes.artFiles();
-      // The build window: only needed when there are backgrounds to choose from.
-      let background = null;
+      // The build window: only needed when there are backgrounds to choose from. Without one, or when the GM
+      // keeps the scene's background, the build leaves the scene's background image alone.
+      let background;
       if (this.art.backgrounds.length) {
         const again = !!this.runtime.scenes.find(a.id);
-        const chosen = this.art.backgrounds.includes(a.sceneBackground) ? a.sceneBackground : "";
-        const f = await formDialog(again ? "Rebuild NET scene" : "Build NET scene", `<label>Background<select name="background">${options([["", "None (plain dark)"], ...this.art.backgrounds.map(path => [path, artName(path)])], chosen)}</select></label><p class="neta-muted">The background is stretched to cover the scene.</p>`, again ? "Rebuild" : "Build");
+        const { choices, selected } = backgroundWindow({ backgrounds: this.art.backgrounds, stored: a.sceneBackground, rebuild: again });
+        const f = await formDialog(again ? "Rebuild NET scene" : "Build NET scene", `<label>Background<select name="background">${options(choices, selected)}</select></label><p class="neta-muted">The background is stretched to cover the scene.</p>`, again ? "Rebuild" : "Build");
         if (!f) return;
-        background = f.background || null;
-        if (a.sceneBackground !== (background ?? "")) {
+        background = chosenBackground(f.background);
+        if (background !== undefined && a.sceneBackground !== (background ?? "")) {
           a.sceneBackground = background ?? "";
           this.dirty = true;
         }

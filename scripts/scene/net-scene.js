@@ -34,13 +34,14 @@
  * @property {number} height
  * @property {PlannedNode[]} nodes In the architecture's node order.
  * @property {PlannedLine[]} lines In the architecture's edge order.
- * @property {{image: string|null, color: string}} background
+ * @property {{image: string|null|undefined, color: string}} background The image is undefined to leave the scene's own alone.
  * @property {Record<string, string>} picks New random picks, by node id, to store as each node's `artPick`.
  *
  * @typedef {object} SceneArt What planScene needs to dress the scene. Paths as Foundry's file browser lists them.
  * @property {string[]} [tiles] The tile art folder's files.
  * @property {string[]} [backgrounds] The scene backgrounds folder's files.
- * @property {string|null} [background] The chosen background, or null for None.
+ * @property {string|null} [background] The background chosen from the folder, or null for None. Left out, or
+ *   naming a file no longer in the folder, the scene keeps whatever background it has, such as one the GM set by hand.
  * @property {() => number} [random] A random source in [0, 1), for picking among several images.
  */
 
@@ -90,7 +91,7 @@ function nodeArt(node, tiles, random) {
  * @param {SceneArt} [art] Without art, every node is a labelled drawing on a plain dark background.
  * @returns {ScenePlan}
  */
-export function planScene(architecture, { tiles = [], backgrounds = [], background = null, random = Math.random } = {}) {
+export function planScene(architecture, { tiles = [], backgrounds = [], background, random = Math.random } = {}) {
   const centres = new Map(architecture.nodes.map(n => [n.id, graphCentre(n)]));
   const xs = [...centres.values()].map(c => c.x),
     ys = [...centres.values()].map(c => c.y);
@@ -130,10 +131,30 @@ export function planScene(architecture, { tiles = [], backgrounds = [], backgrou
       };
       return { edgeId: edge.id, from: end(edge.from, from, to), to: end(edge.to, to, from) };
     }).filter(Boolean),
-    background: { image: backgrounds.includes(background) ? background : null, color: BACKGROUND },
+    background: { image: background === null ? null : backgrounds.includes(background) ? background : undefined, color: BACKGROUND },
     picks: Object.fromEntries([...art].filter(([, a]) => a.pick).map(([id, a]) => [id, a.pick]))
   };
 }
+
+/** The build window's choice to leave the scene's background as it is. No art path looks like it. */
+export const KEEP_BACKGROUND = "*keep*";
+
+/**
+ * The build window's background list, and which entry starts selected. A rebuild can also keep the scene's
+ * background, which it does by default unless the stored choice is still in the folder, so a background the
+ * GM set by hand survives a rebuild unless they choose another, or None, on purpose.
+ * @param {{backgrounds: string[], stored: string, rebuild: boolean}} input
+ * @returns {{choices: [string, string][], selected: string}}
+ */
+export function backgroundWindow({ backgrounds, stored, rebuild }) {
+  const choices = [["", "None (plain dark)"], ...backgrounds.map(path => [path, fileName(path)])];
+  if (rebuild) choices.unshift([KEEP_BACKGROUND, "Keep the scene's current background"]);
+  const selected = backgrounds.includes(stored) ? stored : rebuild ? KEEP_BACKGROUND : "";
+  return { choices, selected };
+}
+
+/** What the build window's choice asks planScene for: undefined to keep, null for None, else the path. */
+export const chosenBackground = value => value === KEEP_BACKGROUND ? undefined : value || null;
 
 /**
  * The run view: what a NET scene shows during a run.

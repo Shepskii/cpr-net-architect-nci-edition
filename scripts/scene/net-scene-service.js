@@ -90,12 +90,15 @@ function lineDrawing(line) {
   };
 }
 
-/** The scene fields a plan sets. Everything else on the scene is the GM's: grid, lighting, ownership. */
+/**
+ * The scene fields a plan sets. Everything else on the scene is the GM's: grid, lighting, ownership, and the
+ * background image too unless the plan names one or None (see planScene's `background`).
+ */
 const planned = plan => ({
   width: plan.width,
   height: plan.height,
   backgroundColor: plan.background.color,
-  "background.src": plan.background.image
+  ...(plan.background.image === undefined ? {} : { "background.src": plan.background.image })
 });
 
 export class NetSceneService {
@@ -122,10 +125,11 @@ export class NetSceneService {
    * Build the architecture's NET scene, or rebuild it if it already exists, dressed with the GM's art.
    * The caller stores the returned `picks` on the architecture's nodes (as `artPick`), so rebuilds keep them.
    * @param {object} architecture
-   * @param {{background?: string|null}} [options] The chosen background, from the backgrounds folder, or null for None.
+   * @param {{background?: string|null}} [options] The background chosen from the backgrounds folder, or null for None.
+   *   Left out, the scene keeps the background it has.
    * @returns {Promise<{scene: Scene, rebuilt: boolean, picks: Record<string, string>}>}
    */
-  async build(architecture, { background = null } = {}) {
+  async build(architecture, { background } = {}) {
     requireGM();
     const plan = planScene(architecture, { ...(await this.artFiles()), background });
     let scene = this.find(architecture.id);

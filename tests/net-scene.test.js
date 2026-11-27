@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { makeArchitecture, makeNode, validateArchitecture } from "../scripts/services/import-export-service.js";
-import { planScene } from "../scripts/scene/net-scene.js";
+import { planScene, backgroundWindow, KEEP_BACKGROUND } from "../scripts/scene/net-scene.js";
 import { TYPES } from "../scripts/constants.js";
 
 // Three nodes laid out as an L in the graph: B is 270 right of A, C is 180 below A.
@@ -85,8 +85,8 @@ test("planning again after editing the graph matches the new graph", () => {
   assert.equal(centre(byNode(after, vault.id)).x, centre(byNode(after, door.id)).x, "the vault sits under the door");
 });
 
-test("the scene background is plain and dark", () => {
-  assert.deepEqual(planScene(architecture()).background, { image: null, color: "#05070b" });
+test("the scene colour is plain and dark, and with no background chosen the plan leaves the scene's image alone", () => {
+  assert.deepEqual(planScene(architecture()).background, { image: undefined, color: "#05070b" });
 });
 
 // Art: file lists as Foundry's file browser gives them (paths, URL-encoded).
@@ -167,7 +167,24 @@ test("the chosen background covers the scene while it's in the backgrounds folde
   const plan = planScene(architecture(), { backgrounds, background: `${ART}/red%20rain.jpg` });
   assert.deepEqual(plan.background, { image: `${ART}/red%20rain.jpg`, color: "#05070b" });
   assert.equal(planScene(architecture(), { backgrounds, background: null }).background.image, null, "None keeps it plain and dark");
-  assert.equal(planScene(architecture(), { backgrounds, background: `${ART}/gone.webp` }).background.image, null, "a background that left the folder is dropped");
+  assert.equal(planScene(architecture(), { backgrounds, background: `${ART}/gone.webp` }).background.image, undefined, "a background that left the folder leaves the scene's image alone");
+});
+
+test("the build window offers None and the folder's backgrounds, with the stored choice selected while it's in the folder", () => {
+  const backgrounds = art("grid.webp", "red%20rain.jpg");
+  const first = backgroundWindow({ backgrounds, stored: `${ART}/red%20rain.jpg`, rebuild: false });
+  assert.deepEqual(first.choices, [["", "None (plain dark)"], [`${ART}/grid.webp`, "grid.webp"], [`${ART}/red%20rain.jpg`, "red rain.jpg"]]);
+  assert.equal(first.selected, `${ART}/red%20rain.jpg`);
+  assert.equal(backgroundWindow({ backgrounds, stored: "", rebuild: false }).selected, "", "a first build with nothing stored starts on None");
+});
+
+test("a rebuild's window also offers to keep the scene's background, selected unless the stored choice is in the folder", () => {
+  const backgrounds = art("grid.webp");
+  const kept = backgroundWindow({ backgrounds, stored: `${ART}/gone.webp`, rebuild: true });
+  assert.deepEqual(kept.choices[0], [KEEP_BACKGROUND, "Keep the scene's current background"]);
+  assert.equal(kept.selected, KEEP_BACKGROUND, "a stored choice that left the folder keeps what the scene has");
+  assert.equal(backgroundWindow({ backgrounds, stored: "", rebuild: true }).selected, KEEP_BACKGROUND, "nothing stored: a background set by hand stays");
+  assert.equal(backgroundWindow({ backgrounds, stored: `${ART}/grid.webp`, rebuild: true }).selected, `${ART}/grid.webp`);
 });
 
 test("art picks, choices and the background choice are kept when the architecture is saved", () => {
