@@ -15,8 +15,11 @@ const un64 = text => Uint8Array.from(atob(text), c => c.charCodeAt(0));
  * The lowest-id connected GM only where Foundry gives no answer. */
 export const authority = () => {
   const gm = game.users.activeGM;
-  if (gm !== undefined) return gm ?? undefined;
-  return game.users.filter(u => u.isGM && u.active).sort((a, b) => a.id.localeCompare(b.id))[0];
+  // No activeGM on game.users: the lowest-id connected GM.
+  if (gm === undefined) return game.users.filter(u => u.isGM && u.active).sort((a, b) => a.id.localeCompare(b.id))[0];
+  // Foundry says no GM is connected: there is no authority.
+  if (gm === null) return undefined;
+  return gm;
 };
 
 /** Foundry module sockets are broadcast transports, not authenticated RPC.
