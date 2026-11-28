@@ -11,7 +11,13 @@ const b64 = bytes => {
   return btoa(text);
 };
 const un64 = text => Uint8Array.from(atob(text), c => c.charCodeAt(0));
-export const authority = () => game.users.filter(u => u.isGM && u.active).sort((a, b) => a.id.localeCompare(b.id))[0];
+/** The client that runs NETRUNs: Foundry's active GM (a full GM before an Assistant GM), the same one the rest of the world uses.
+ * The lowest-id connected GM only where Foundry gives no answer. */
+export const authority = () => {
+  const gm = game.users.activeGM;
+  if (gm !== undefined) return gm ?? undefined;
+  return game.users.filter(u => u.isGM && u.active).sort((a, b) => a.id.localeCompare(b.id))[0];
+};
 
 /** Foundry module sockets are broadcast transports, not authenticated RPC.
  * ECDH keys are bound to server-controlled User documents; AES-GCM authenticates

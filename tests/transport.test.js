@@ -100,6 +100,59 @@ test("transport key flag contains no private key material", async () => {
   assert.ok(!value.d);
   assert.equal(value.key_ops.length, 0);
 });
+/** Connected clients with transport keys, each with its own SocketService; `activeGM` is Foundry's pick, or left off. */
+async function world(ids, { gms = [], activeGM } = {}) {
+  const users = ids.map(id => ({ id, isGM: gms.includes(id), active: true, flags: {},
+    getFlag: (_scope, key) => users.find(u => u.id === id).flags[key],
+    async setFlag(_scope, key, data) { this.flags[key] = data; } }));
+  users.get = id => users.find(u => u.id === id);
+  if (activeGM !== undefined) users.activeGM = users.get(activeGM) ?? null;
+  const packets = [], handled = [];
+  globalThis.game = { users, user: users[0], socket: { on() {}, emit(_c, p) { packets.push(p); } }, settings: { get: () => false } };
+  const services = {};
+  for (const user of users) {
+    game.user = user;
+    services[user.id] = new SocketService();
+    await services[user.id].initialize(async (from, request) => { handled.push({ by: user.id, from: from.id, request }); return "ok"; }, async () => {});
+  }
+  const as = id => { game.user = users.get(id); return services[id]; };
+  return { users, packets, handled, as };
+}
+test("with an Assistant GM who has the lower id online, the full GM (Foundry's activeGM) is the authority", async () => {
+  const { packets, handled, as } = await world(["agm", "gm", "runner"], { gms: ["agm", "gm"], activeGM: "gm" });
+  const reply = as("runner").request({ action: "sync" });
+  for (let i = 0; !packets.length && i < 100; i++) await new Promise(r => setTimeout(r, 1));
+  const request = packets.pop();
+  assert.equal(request?.to, "gm", "the player's request goes to the full GM");
+  await as("gm").receive(request);
+  assert.deepEqual(handled, [{ by: "gm", from: "runner", request: { action: "sync" } }]);
+  await as("runner").receive(packets.pop());
+  assert.equal(await reply, "ok");
+  await as("runner").send("agm", { kind: "request", requestId: "r1", request: { action: "sync" } });
+  await assert.rejects(as("agm").receive(packets.pop()), /not authoritative/, "the Assistant GM refuses requests");
+  await as("agm").send("runner", { kind: "state", state: {} });
+  await assert.rejects(as("runner").receive(packets.pop()), /active authority/, "players ignore state from the Assistant GM");
+});
+test("a GM alone is the authority, as before", async () => {
+  const { handled, as } = await world(["gm", "runner"], { gms: ["gm"], activeGM: "gm" });
+  assert.equal(await as("gm").request({ action: "sync" }), "ok", "the GM answers its own requests");
+  assert.deepEqual(handled, [{ by: "gm", from: "gm", request: { action: "sync" } }]);
+});
+test("without Foundry's activeGM, the connected GM with the lowest id is the authority", async () => {
+  const { packets, handled, as } = await world(["agm", "gm", "runner"], { gms: ["agm", "gm"] });
+  const reply = as("runner").request({ action: "sync" });
+  for (let i = 0; !packets.length && i < 100; i++) await new Promise(r => setTimeout(r, 1));
+  const request = packets.pop();
+  assert.equal(request?.to, "agm");
+  await as("agm").receive(request);
+  await as("runner").receive(packets.pop());
+  assert.equal(await reply, "ok");
+  assert.deepEqual(handled.map(h => h.by), ["agm"]);
+});
+test("when Foundry says no GM is active, there is no authority", async () => {
+  const { as } = await world(["gm", "runner"], { gms: ["gm"], activeGM: null });
+  await assert.rejects(as("runner").request({ action: "sync" }), /No active GM/);
+});
 test("run hook events travel encrypted from the authority only, and fire on the receiving client", async () => {
   const users = ["gm", "runner"].map(id => ({ id, isGM: id === "gm", active: true, flags: {},
     getFlag: (_scope, key) => users.find(u => u.id === id).flags[key],

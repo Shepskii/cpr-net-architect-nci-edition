@@ -150,7 +150,7 @@ const attachmentId = await net.addRunItem(nodeId, itemUuid, { visible: true });
 - **Where it goes:** the Item is attached to that node in the live run only. The saved architecture is unchanged.
 - **Who sees it:** `visible: true` shows it to the runner. The default, `false`, keeps it GM-only. A player also needs at least Limited permission on the Item to see and take it.
 - **Taking it:** it's taken like any other attachment, and fires `itemTaken`.
-- **Refusals:** the call must run on the authoritative GM's client (the connected GM with the lowest user id) during a run. Otherwise it throws with a clear message, as it does for an unknown node or a uuid that isn't an Item.
+- **Refusals:** the call must run on the authoritative GM's client (Foundry's active GM, `game.users.activeGM`: a connected full GM before an Assistant GM) during a run. Otherwise it throws with a clear message, as it does for an unknown node or a uuid that isn't an Item.
 
 ## Optional HTTP compatibility mode
 

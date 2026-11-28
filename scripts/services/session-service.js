@@ -117,7 +117,7 @@ export class SessionService {
     tokenUuid = null
   } = {}) {
     requireGM();
-    assert(this.isAuthority(), "Start from the authoritative GM's client (lowest connected GM user ID).");
+    assert(this.isAuthority(), "Start from the authoritative GM's client (Foundry's active GM: a full GM before an Assistant GM).");
     assert(!this.session, "End the current NETRUN before starting another.");
     const actor = await this.adapter.resolve(actorUuid);
     assert(this.adapter.qualifies(actor) || override, "Actor has no configured NET Role with a positive rank.");
@@ -198,7 +198,7 @@ export class SessionService {
   addRunItem(nodeId, itemUuid, { visible = false } = {}) {
     const task = this.queue.then(async () => {
       requireGM();
-      assert(this.isAuthority(), "Add run items from the authoritative GM's client (lowest connected GM user ID).");
+      assert(this.isAuthority(), "Add run items from the authoritative GM's client (Foundry's active GM: a full GM before an Assistant GM).");
       const s = this.session;
       assert(s, "No active NETRUN.");
       const node = s.architecture.nodes.find(n => n.id === nodeId);

@@ -41,7 +41,7 @@ If the host only accepts a public manifest URL and does not permit custom folder
 
 ## Runtime permissions and privacy
 
-The lowest-ID connected GM is authoritative. Start runs from that GM's client. Other GMs/assistant GMs can view and send authorized runtime controls; their native roll dialogs execute on the authority. If the authority disconnects, the next connected GM restores the persisted run. The session pauses without a GM; reconnect and use Rejoin when one returns.
+Foundry's active GM (`game.users.activeGM`: a connected full GM before an Assistant GM) is authoritative. Start runs from that GM's client. Other GMs/assistant GMs can view and send authorized runtime controls; their native roll dialogs execute on the authority. If the authority disconnects, the next connected GM restores the persisted run. The session pauses without a GM; reconnect and use Rejoin when one returns.
 
 Template and runtime state live separately in the **GM-only world JournalEntry compendium `world.cpr-net-architect-nci-edition`**. Do not expose that pack to players or export it into a shared world Journal. The module checks its permissions before use. Its index uses opaque document names.
 
