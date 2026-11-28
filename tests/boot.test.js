@@ -124,6 +124,19 @@ test("module initializes under v12-shaped API and publishes controls/API without
   }];
   hooks.get("getSceneControlButtons")[0](controls);
   assert.equal(controls[0].tools[0].name, "cpr-net-architect-nci-edition");
+  assert.equal(typeof controls[0].tools[0].onClick, "function", "v12 buttons use onClick");
+  const v13Controls = {
+    tokens: {
+      name: "tokens",
+      tools: { select: { name: "select", order: 0 } }
+    }
+  };
+  hooks.get("getSceneControlButtons")[0](v13Controls);
+  const v13Tool = v13Controls.tokens.tools["cpr-net-architect-nci-edition"];
+  assert.equal(v13Tool?.name, "cpr-net-architect-nci-edition", "v13 tools are keyed by name in the tokens group");
+  assert.equal(v13Tool.button, true);
+  assert.equal(v13Tool.order, 1, "the NET button goes after the tools already there");
+  assert.equal(typeof v13Tool.onChange, "function", "v13 buttons use onChange");
   assert.ok(settings.has("allowObservers"));
   assert.ok(settings.has("reducedMotion"));
   assert.ok(settings.has("accessPointReach") && settings.has("approveJackIn"));

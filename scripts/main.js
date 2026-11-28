@@ -99,19 +99,25 @@ Hooks.once("ready", async () => {
     log.error(error);
   }
 });
+/** Adds a button to the token controls: v12 passes a list of groups with tools in an array (onClick), v13 an object of groups with tools keyed by name (onChange). */
+function addTokenTool(controls, tool, action) {
+  if (Array.isArray(controls)) {
+    controls.find(c => c.name === "token")?.tools.push({ ...tool, onClick: action });
+  } else if (controls?.tokens?.tools) {
+    const tools = controls.tokens.tools;
+    tools[tool.name] = { ...tool, order: Object.keys(tools).length, onChange: action };
+  }
+}
 Hooks.on("getSceneControlButtons", controls => {
   if (game.system.id !== "cyberpunk-red-core") return;
-  const token = controls.find(c => c.name === "token");
-  if (!token) return;
-  token.tools.push({
+  addTokenTool(controls, {
     name: ID,
     title: game.user.isGM ? "NET Architect" : "REJOIN NET VIEW",
     icon: "fas fa-network-wired",
-    button: true,
-    onClick: () => {
-      if (!runtime?.ready) return ui.notifications.warn("NET Architect is not ready. Check the startup error, supported system version, and HTTPS connection or GM HTTP compatibility setting. Reload all clients after changing transport mode.");
-      Promise.resolve(game.user.isGM ? runtime.openManager() : runtime.rejoin()).catch(log.error);
-    }
+    button: true
+  }, () => {
+    if (!runtime?.ready) return ui.notifications.warn("NET Architect is not ready. Check the startup error, supported system version, and HTTPS connection or GM HTTP compatibility setting. Reload all clients after changing transport mode.");
+    Promise.resolve(game.user.isGM ? runtime.openManager() : runtime.rejoin()).catch(log.error);
   });
 });
 Hooks.on("renderSettings", (app, html) => {
