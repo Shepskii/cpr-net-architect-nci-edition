@@ -1,3 +1,8 @@
+# 1.1.0
+
+- The authority GM, the client that runs NETRUNs and fires the module's hooks, is now Foundry's own `game.users.activeGM`: a full GM before an Assistant GM. Before, it was the connected GM with the lowest user id, so with an Assistant GM online it could differ from the client Night City Investments and Foundry use. With one GM online nothing changes. Update Night City Investments to 0.30.1 alongside.
+- The NET button in the scene controls is added in both Foundry v12's and v13's formats, ready for the move to v13. The module still runs on v12.
+
 # 1.0.0 (NET Architect (NCI Edition))
 
 The first release of this fork of NET Architect 0.6.1, under its own id, `cpr-net-architect-nci-edition`.

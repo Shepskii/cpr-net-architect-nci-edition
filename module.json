@@ -2,7 +2,7 @@
   "id": "cpr-net-architect-nci-edition",
   "title": "NET Architect (NCI Edition)",
   "description": "A fork of NET Architect for Night City Investments: interactive, synchronized Cyberpunk RED NET Architectures with private discovery and virtual NET movement, jack in at access points, the GM's own art on the NET map, and hooks for other modules.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "authors": [
     {
       "name": "Shepskii",
@@ -49,5 +49,5 @@
   "readme": "https://github.com/Shepskii/cpr-net-architect-nci-edition/blob/main/README.md",
   "bugs": "https://github.com/Shepskii/cpr-net-architect-nci-edition/issues",
   "manifest": "https://github.com/Shepskii/cpr-net-architect-nci-edition/releases/latest/download/module.json",
-  "download": "https://github.com/Shepskii/cpr-net-architect-nci-edition/releases/download/v1.0.0/module.zip"
+  "download": "https://github.com/Shepskii/cpr-net-architect-nci-edition/releases/download/v1.1.0/module.zip"
 }
